@@ -16,6 +16,7 @@ import streamlit as st
 from plotly.subplots import make_subplots
 
 import simulation_core as core
+import dupuit_core as dc
 
 HERE = Path(__file__).resolve().parent
 
@@ -228,6 +229,18 @@ with st.sidebar:
         st.session_state["f2"] = float(core.DEFAULT_PARAMS["W2"]["f_loss"])
         st.rerun()
 
+    st.markdown("### Dupuit–Thiem parameters")
+    K = st.number_input("Hydraulic conductivity K (m/day)", min_value=0.1, max_value=20.0,
+                        value=3.0, step=0.1, key="K")
+    R = st.number_input("Radius of influence R (m)", min_value=100.0, max_value=1000.0,
+                        value=250.0, step=10.0, key="R")
+    f_dup = st.number_input("Infiltration rate f for supply (m/day)", min_value=0.001, max_value=0.5,
+                            value=0.021, step=0.001, format="%.3f", key="f_dup",
+                            help="0.021 = measured night recession; 0.10 = field estimate; 0.28 = old dashboard.")
+    dup_days = st.number_input("Period for annualised display (days)", min_value=1, max_value=3650,
+                               value=100, step=1, key="dup_days")
+    st.caption("Fixed per Methods: h0 = b = 10 m, h_w = 20 + stage.")
+
     with st.expander("Advanced / model details"):
         substeps = st.select_slider("Substeps per hour", options=[1, 2, 4, 6], value=6)
         st.caption("Design crests: Weir 1 2.23 m (capacity 269.1 ML), Weir 2 1.80 m (139.1 ML). "
@@ -268,8 +281,9 @@ st.caption(f"Period: {start_date} → {end_date} · Rainfall input: {forcing}"
            + (f" · bias factor {rain_meta['factor']:.3f}" if rain_meta['bias_correct'] else "")
            + f" · gauge window: {rain_meta['gauge_total_mm']:.2f} mm")
 
-tab_overview, tab_cal, tab_hourly, tab_obs, tab_tables, tab_method = st.tabs(
-    ["Overview", "Calibration & stats", "Hourly rain", "Weir time series", "Daily table & downloads", "Method & formulas"])
+tab_overview, tab_cal, tab_hourly, tab_dupuit, tab_obs, tab_tables, tab_method = st.tabs(
+    ["Overview", "Calibration & stats", "Hourly rain", "Dupuit recharge", "Weir time series",
+     "Daily table & downloads", "Method & formulas"])
 
 # -----------------------------------------------------------------------------
 # Tab 1 — Overview
@@ -405,7 +419,227 @@ with tab_hourly:
     st.dataframe(src_counts, hide_index=True, width="stretch")
 
 # -----------------------------------------------------------------------------
-# Tab 4 — Weir time series (observed)
+# Tab 4 — Dupuit–Thiem recharge (editable A(h), like rechargecalucation)
+# -----------------------------------------------------------------------------
+with tab_dupuit:
+    st.subheader("Dupuit–Thiem recharge from the weir stage series")
+    st.markdown(
+        "Compute aquifer acceptance **Q** from the pond stage of each weir using the same method as the "
+        "companion **rechargecalucation** app: "
+        "`Q_Dupuit = πK((20+h)² − 10²) / ln(R/r)` and `Q_Thiem = 2πK·10·(10+h) / ln(R/r)`, "
+        "with `r = √(A/π)` from the stage–area curve. "
+        "**Recharge = min(infiltration supply A·f, Dupuit acceptance Q).**"
+    )
+
+    with st.expander("Editable stage–area curves A(h) — control points (stage m, area ha)", expanded=False):
+        st.caption("Piecewise linear between rows. Defaults = design curves used in the rainfall simulation. "
+                   "Editing these control points changes the Dupuit–Thiem calculation below (the rainfall "
+                   "simulation above keeps the fixed design curves).")
+        curve_editor = {}
+        ce1, ce2 = st.columns(2)
+        for col, w in ((ce1, "W1"), (ce2, "W2")):
+            with col:
+                st.markdown(f"**{core.GEOM[w]['label']}** — crest {core.GEOM[w]['crest']:g} m")
+                curve_editor[w] = st.data_editor(
+                    dc.default_curve_df(w), num_rows="dynamic", key=f"dup_curve_{w}",
+                    column_config={
+                        dc.COL_H: st.column_config.NumberColumn("Stage h (m)", min_value=0.0,
+                                                               max_value=core.GEOM[w]["crest"], step=0.01, format="%.2f"),
+                        dc.COL_A: st.column_config.NumberColumn("Area (ha)", min_value=0.0, step=0.1, format="%.2f"),
+                    }, width="stretch",
+                )
+    curves = {}
+    for w in ("W1", "W2"):
+        stages, areas, issues, warns = dc.normalize_curve(curve_editor[w])
+        if issues:
+            st.error(f"{core.GEOM[w]['name']} curve issue: {' '.join(issues)} — falling back to default curve.")
+            stages, areas, _, _ = dc.normalize_curve(dc.default_curve_df(w))
+        elif warns:
+            st.caption(f"{core.GEOM[w]['name']}: " + " ".join(warns))
+        curves[w] = (stages, areas)
+
+    st.markdown("#### Stage series to use for Dupuit–Thiem")
+    stage_source = st.radio(
+        "Stage source", ["Simulated stage (from the rainfall model)", "Observed logger stage"],
+        horizontal=True, key="dup_stage_source",
+        help="Simulated stage uses this app's rainfall-driven model over the selected period. "
+             "Observed logger stage uses the measured 15-min logger hourly medians (Weir 1 ends 1 Oct; "
+             "Weir 2 continues past 6 Oct within the selected period).",
+    )
+    if stage_source.startswith("Simulated"):
+        dup_hourly = {"W1": sim1["h"], "W2": sim2["h"]}
+        stage_src_label = "Simulated stage (rainfall model)"
+    else:
+        lo = pd.Timestamp(start_date).tz_localize(core.TZ)
+        hi = pd.Timestamp(end_date).tz_localize(core.TZ) + pd.Timedelta(days=1)
+        dup_hourly = {}
+        for w in ("W1", "W2"):
+            oh = obs1.clip(upper=core.GEOM[w]["crest"]) if w == "W1" else obs2.clip(upper=core.GEOM[w]["crest"])
+            dup_hourly[w] = oh[(oh.index >= lo) & (oh.index < hi)]
+        stage_src_label = "Observed logger stage"
+
+    dup_frames = {}
+    dup_sum = {}
+    for w in ("W1", "W2"):
+        stages, areas = curves[w]
+        dup_frames[w] = dc.compute_hourly_dupuit(dup_hourly[w], stages, areas, K, R, f_dup)
+        dup_sum[w] = dc.summarize(dup_frames[w])
+    comb = dc.combined_summary(dup_frames["W1"], dup_frames["W2"], dup_sum["W1"], dup_sum["W2"])
+
+    st.caption(f"Stage source: **{stage_src_label}** · selected period {start_date} → {end_date} · "
+               f"K = {K:g} m/day · R = {R:g} m · h0 = b = 10 m · f = {f_dup:.3f} m/day")
+    if stage_source == "Observed logger stage":
+        st.caption("Tip: set the simulation End date to **6 Oct 2026** to reproduce the final-report / "
+                   "rechargecalucation window (Weir 2 logger data continues past 6 Oct at a low dry-stage reading).")
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Dupuit total — both weirs", f"{comb['qd_total_ml']:.1f} ML",
+              f"W1 {dup_sum['W1']['qd_total_ml']:.1f} + W2 {dup_sum['W2']['qd_total_ml']:.1f}")
+    m2.metric("Thiem total — both weirs", f"{comb['qt_total_ml']:.1f} ML")
+    m3.metric("Infiltration supply — both", f"{comb['infil_total_ml']:.1f} ML",
+              f"f = {f_dup:.3f} m/day")
+    m4.metric("Recharge = min(supply, Dupuit)", f"{comb['recharge_total_ml']:.1f} ML",
+              f"Peak combined storage {comb['peak_storage_ml']:.1f} ML")
+
+    dup_table = pd.DataFrame([
+        ["Hours in series", dup_sum["W1"]["hours"], dup_sum["W2"]["hours"]],
+        ["First hour", dup_sum["W1"]["first_date"], dup_sum["W2"]["first_date"]],
+        ["Last hour", dup_sum["W1"]["last_date"], dup_sum["W2"]["last_date"]],
+        ["Max stage h (m)", dup_sum["W1"]["max_stage"], dup_sum["W2"]["max_stage"]],
+        ["Max stored volume (ML)", dup_sum["W1"]["max_volume_ml"], dup_sum["W2"]["max_volume_ml"]],
+        ["Max Dupuit Q (ML/day)", dup_sum["W1"]["max_qd_ml_day"], dup_sum["W2"]["max_qd_ml_day"]],
+        ["Dupuit total (ML)", dup_sum["W1"]["qd_total_ml"], dup_sum["W2"]["qd_total_ml"]],
+        ["Thiem total (ML)", dup_sum["W1"]["qt_total_ml"], dup_sum["W2"]["qt_total_ml"]],
+        ["Infiltration supply (ML)", dup_sum["W1"]["infil_total_ml"], dup_sum["W2"]["infil_total_ml"]],
+        ["Recharge = min(supply, Dupuit) (ML)", dup_sum["W1"]["recharge_total_ml"], dup_sum["W2"]["recharge_total_ml"]],
+        ["Invalid hours (r ≥ R)", dup_sum["W1"]["invalid_hours"], dup_sum["W2"]["invalid_hours"]],
+    ], columns=["Quantity", "Weir 1 (CWD013)", "Weir 2 (CWD012)"])
+    st.dataframe(dup_table, hide_index=True, width="stretch")
+    if comb["invalid_hours"] > 0:
+        st.warning(f"{comb['invalid_hours']} hour(s) have equivalent radius r ≥ R (ln(R/r) invalid) — "
+                   "these are flagged and treated as 0 in totals. Increase R or check the A(h) curve.")
+
+    # charts: stage, Q(t), cumulative recharge
+    fig_dup = make_subplots(rows=3, cols=1, shared_xaxes=True,
+                            subplot_titles=("Stage h(t) — m", "Dupuit–Thiem Q(t) — ML/day",
+                                            "Cumulative recharge — ML"),
+                            vertical_spacing=0.07, row_heights=[0.28, 0.36, 0.36])
+    for w in ("W1", "W2"):
+        d = dup_frames[w]
+        if len(d) == 0:
+            continue
+        col = core.GEOM[w]["color"]
+        nm = core.GEOM[w]["name"]
+        fig_dup.add_trace(go.Scatter(x=d["hour"], y=d["h"], name=f"{nm} stage h",
+                                     line=dict(color=col, width=1.5),
+                                     hovertemplate=f"{nm} h: %{{y:.2f}} m<extra></extra>"), row=1, col=1)
+        fig_dup.add_trace(go.Scatter(x=d["hour"], y=d["qd_ml_day"], name=f"{nm} Dupuit Q",
+                                     line=dict(color=col, width=1.5),
+                                     hovertemplate=f"{nm} Dupuit: %{{y:.2f}} ML/day<extra></extra>"), row=2, col=1)
+        fig_dup.add_trace(go.Scatter(x=d["hour"], y=d["qt_ml_day"], name=f"{nm} Thiem Q",
+                                     line=dict(color=col, width=1.2, dash="dot"),
+                                     hovertemplate=f"{nm} Thiem: %{{y:.2f}} ML/day<extra></extra>"), row=2, col=1)
+        fig_dup.add_trace(go.Scatter(x=d["hour"], y=d["cum_qd_ml"], name=f"{nm} cum Dupuit",
+                                     line=dict(color=col, width=1.8),
+                                     hovertemplate=f"{nm} cum Dupuit: %{{y:.1f}} ML<extra></extra>"), row=3, col=1)
+        fig_dup.add_trace(go.Scatter(x=d["hour"], y=d["cum_infil_ml"], name=f"{nm} cum infiltration",
+                                     line=dict(color=col, width=1.3, dash="dash"),
+                                     hovertemplate=f"{nm} cum infiltration: %{{y:.1f}} ML<extra></extra>"), row=3, col=1)
+        fig_dup.add_trace(go.Scatter(x=d["hour"], y=d["cum_recharge_ml"], name=f"{nm} cum recharge=min",
+                                     line=dict(color=col, width=1.5, dash="dot"),
+                                     hovertemplate=f"{nm} cum recharge: %{{y:.1f}} ML<extra></extra>"), row=3, col=1)
+    fig_dup.update_yaxes(title_text="stage (m)", row=1, col=1)
+    fig_dup.update_yaxes(title_text="ML/day", row=2, col=1)
+    fig_dup.update_yaxes(title_text="ML", row=3, col=1)
+    fig_dup.update_layout(height=760, margin=dict(l=50, r=20, t=45, b=40), template="plotly_white",
+                          legend=dict(orientation="h", y=1.03), hovermode="x unified")
+    st.plotly_chart(fig_dup, width="stretch")
+    st.caption("Q_Dupuit = πK((20+h)² − 10²) / ln(R/r) · Q_Thiem = 2πK·10·(10+h) / ln(R/r) · r = √(A/π). "
+               "Storage is a state; recharge is a flux — do not add them.")
+
+    st.markdown("#### Hourly Dupuit–Thiem table & CSV downloads")
+    dcols = ["hour", "h", "A_ha", "A_m2", "r_m", "V_ml", "qd_ml_day", "qt_ml_day",
+             "infil_ml_day", "recharge_ml_day", "cum_qd_ml", "cum_qt_ml", "cum_infil_ml", "cum_recharge_ml"]
+    for w in ("W1", "W2"):
+        d = dup_frames[w]
+        with st.expander(f"{core.GEOM[w]['label']} — {len(d):,} hourly rows", expanded=False):
+            if len(d):
+                disp = d[dcols].tail(168).copy()
+                for c in dcols:
+                    if c != "hour":
+                        disp[c] = disp[c].astype(float).round(3)
+                st.dataframe(disp, hide_index=True, width="stretch", height=260)
+                st.caption("Showing last 168 hourly rows; download has the complete series.")
+                st.download_button(
+                    f"Download {core.GEOM[w]['name'].replace(' ', '_').lower()}_dupuit_hourly.csv",
+                    d.to_csv(index=False).encode("utf-8"),
+                    file_name=f"{core.GEOM[w]['name'].replace(' ', '_').lower()}_dupuit_hourly.csv",
+                    mime="text/csv", key=f"dl_dup_{w}")
+            else:
+                st.info("No stage data in the selected period for this weir.")
+
+    st.markdown("### Stage calculator (editable curves + K, R, f)")
+    cc1, cc2 = st.columns([1, 1])
+    with cc1:
+        calc_w = st.selectbox("Weir", ["W1", "W2"],
+                              format_func=lambda w: core.GEOM[w]["label"], key="dup_calc_w")
+    crest_w = float(core.GEOM[calc_w]["crest"])
+    with cc2:
+        h_sel = st.number_input(f"Stage h (m) — max {crest_w:g} m", min_value=0.0, max_value=crest_w,
+                                value=float(min(0.50, crest_w)), step=0.01, format="%.2f",
+                                key=f"dup_hsel_{calc_w}")
+    stages_sel, areas_sel = curves[calc_w]
+    mm = dc.stage_metrics(h_sel, stages_sel, areas_sel, K, R, f_dup, crest_w, days=dup_days)
+    if mm["r_ge_R"]:
+        st.error(f"Equivalent radius r = {mm['r']:.1f} m is ≥ R = {R:g} m — ln(R/r) invalid; "
+                 "increase R or adjust the A(h) curve.")
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("Pond area A(h)", f"{mm['A_ha']:.2f} ha", f"{mm['A_m2']:,.0f} m²")
+    k2.metric("Stored volume V(h)", f"{mm['V_ml']:.1f} ML")
+    k3.metric("Equivalent radius r", f"{mm['r']:.1f} m", "r = √(A/π)")
+    k4.metric("Infiltration supply", f"{mm['infil_ml_day']:.2f} ML/day", f"f = {f_dup:.3f} m/day")
+    k5, k6, k7, k8 = st.columns(4)
+    k5.metric("Dupuit Q", f"{mm['qd_ml_day']:.2f} ML/day" if mm["valid"] else "invalid",
+              f"K={K:g} m/day, R={R:g} m")
+    k6.metric("Dupuit Q (annualised)", f"{mm['qd_ml_yr']:.0f} ML/yr" if mm["valid"] else "—")
+    k7.metric("Thiem Q", f"{mm['qt_ml_day']:.2f} ML/day" if mm["valid"] else "—")
+    k8.metric("Recharge = min(infil, Dupuit)",
+              f"{mm['recharge_ml_day']:.2f} ML/day" if mm["valid"] else "—",
+              f"{mm['recharge_over_days']:.1f} ML over {dup_days} d")
+    st.caption("Volume is storage (a state); Dupuit and infiltration are fluxes — do not add them.")
+
+    st.markdown("#### Stage table (current edited curves)")
+    tc1, tc2 = st.columns(2)
+    with tc1:
+        tab_w = st.selectbox("Weir for stage table", ["W1", "W2"],
+                             format_func=lambda w: core.GEOM[w]["label"], key="dup_table_w")
+    with tc2:
+        step = st.selectbox("Stage step (m)", [0.05, 0.10, 0.02], index=0, key="dup_table_step")
+    st_w, ar_w = curves[tab_w]
+    crest_t = float(core.GEOM[tab_w]["crest"])
+    hh = np.round(np.arange(0.0, crest_t + 1e-9, float(step)), 3)
+    A = dc.area_ha(hh, st_w, ar_w)
+    V = dc.volume_m3(hh, st_w, ar_w) / 1000.0
+    r = np.sqrt(A * 1e4 / math.pi)
+    qd, qt = dc.dupuit_thiem_m3_day(hh, st_w, ar_w, K, R)
+    valid = ~np.isnan(qd)
+    qd_day = qd / 1000.0
+    qt_day = qt / 1000.0
+    infil = A * 1e4 * f_dup / 1000.0
+    rech = np.where(valid, np.minimum(infil, qd_day), np.nan)
+    stage_tbl = pd.DataFrame({
+        "Stage h (m)": hh, "Area (ha)": A, "Volume (ML)": V, "Radius r (m)": r,
+        "Dupuit Q (m³/day)": qd, "Dupuit Q (ML/day)": qd_day, "Dupuit Q (ML/yr)": qd_day * 365.0,
+        "Thiem Q (m³/day)": qt, "Thiem Q (ML/day)": qt_day,
+        "Infiltration supply (ML/day)": infil, "Recharge = min (ML/day)": rech,
+    })
+    st.dataframe(stage_tbl.round(3), hide_index=True, width="stretch")
+    st.download_button(f"Download {tab_w}_stage_dupuit_table.csv",
+                       stage_tbl.to_csv(index=False).encode("utf-8"),
+                       file_name=f"{tab_w}_stage_dupuit_table.csv", mime="text/csv",
+                       key="dl_stage_table")
+
+# -----------------------------------------------------------------------------
+# Tab 5 — Weir time series (observed)
 # -----------------------------------------------------------------------------
 with tab_obs:
     st.subheader("Observed weir logger time series")

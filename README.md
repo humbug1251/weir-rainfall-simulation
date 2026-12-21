@@ -18,9 +18,16 @@ actual weir logger records:
 - **Model**: `dV/dt = P(t)·[A(h) + A_eff] − f·A(h) − spill`, solved hourly (6 substeps),
   using the project's design stage–area–volume curves.
 - **Calibrated** separately for each weir against observed daily-maximum stage.
+- **Dupuit–Thiem recharge tab** (same method as the companion
+  [rechargecalucation](https://github.com/humbug1251/rechargecalucation) app):
+  editable stage–area control points `A(h)`, `K`, `R` and `f`, applied to either the
+  **simulated stage** or the **observed logger stage**; computes Dupuit Q, Thiem Q,
+  equivalent radius, infiltration supply and `recharge = min(supply, Dupuit)`,
+  with hourly tables/CSV downloads, charts and a stage calculator.
 - Interactive charts, calibration/validation statistics, water balance, monthly
   summary, rainfall-product sensitivity, full daily/hourly tables and CSV downloads.
-- All parameters are editable in the sidebar; the simulation recalculates live.
+- All model parameters are editable in the sidebar (plus `A(h)` control points in the
+  Dupuit tab); results recalculate live.
 
 The **daily maximum simulated weir height** is available for every day from
 **15 July to 17 December 2026**; the logger comparison covers 23 Aug – 1 Oct (Weir 1)
@@ -79,6 +86,22 @@ If your Streamlit app subdomain differs, update the URL in that workflow file.
 15 Jul – 30 Sep **592.6 mm** over 54 rain days; max daily 94.5 mm on 11 Aug
 (observed gauge); max hourly 32.25 mm/h on 11 Aug 10:00 IST.
 
+### Dupuit–Thiem recharge (default K = 3 m/day, R = 250 m, f = 0.021 m/day)
+
+Using the **simulated stage** over 15 Jul – 17 Dec 2026 (3,744 hourly steps) and the
+editable design curves:
+
+| Item | Weir 1 | Weir 2 | Both |
+|---|---:|---:|---:|
+| Dupuit total (ML) | 542.0 | 326.1 | **868.1** |
+| Thiem total (ML) | 354.9 | 213.2 | 568.1 |
+| Infiltration supply (ML) | 114.9 | 79.3 | 194.2 |
+| Recharge = min(supply, Dupuit) (ML) | 114.9 | 79.3 | **194.2** |
+
+Using the **observed logger stage** (23 Aug – 6 Oct 2026) with the same defaults
+reproduces the companion `rechargecalucation` app: Dupuit **435.7 ML** (277.1 + 158.6),
+Thiem 286.9 ML, infiltration 98.7 ML, recharge = min **98.7 ML**.
+
 ### Validation against the weir logger (daily maximum stage)
 
 | Metric | Weir 1 (36 days, 23 Aug–1 Oct) | Weir 2 (45 days, 23 Aug–6 Oct) |
@@ -118,6 +141,7 @@ Observed stages above the design crest are kept for display/validation (overflow
 ```
 app.py                  Streamlit user interface
 simulation_core.py      Rainfall construction, geometry, water-balance model and statistics
+dupuit_core.py          Editable A(h), Dupuit–Thiem recharge and stage calculator (like rechargecalucation)
 METHOD.md               Methods, formulas, validation, sensitivity and caveats
 requirements.txt        Python dependencies (streamlit, numpy, pandas, plotly)
 weir_data/              Bundled weir logger time series (CWD012, CWD013)

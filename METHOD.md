@@ -231,7 +231,51 @@ daily rainfall is a larger-area average and lags/misses some local storms.
 
 ---
 
-## 8. Key caveats
+## 8. Dupuit–Thiem recharge (Dupuit recharge tab)
+
+The app includes the same Dupuit–Thiem calculation as the companion
+`rechargecalucation` Streamlit app, driven by either the **simulated stage** (this
+rainfall model, default) or the **observed logger stage** (23 Aug–1 Oct Weir 1,
+23 Aug–6 Oct Weir 2 within the selected period).
+
+Editable in the app: stage–area control points `A(h)` for each weir (piecewise
+linear; defaults = the design curves in §4), `K`, `R`, `f` (infiltration supply) and
+the annualisation period. Parameters fixed: `h0 = b = 10 m`, `h_w = 20 + h`.
+
+```
+r(h)   = sqrt(A(h) / pi)                                   equivalent pond radius (m)
+Q_D    = pi * K * ((20 + h)^2 - 10^2) / ln(R / r)          Dupuit acceptance (m3/day)
+Q_T    = 2 * pi * K * 10 * (10 + h) / ln(R / r)            Thiem acceptance (m3/day)
+I      = A(h) * f                                          bed infiltration supply (m3/day)
+recharge = min(I, Q_D)                                     supply / acceptance limit
+ML/hour = Q[ML/day] / 24 ;  total ML = sum over hours
+```
+
+Defaults: `K = 3 m/day`, `R = 250 m`, `f = 0.021 m/day`. Validity requires `R > r`;
+hours with `r >= R` are flagged invalid (`ln(R/r)` undefined) and treated as 0 in
+totals. Storage is a state and recharge is a flux — do not add them.
+
+**Default results with simulated stage (15 Jul – 17 Dec 2026, 3,744 hourly steps):**
+
+| Item | Weir 1 (CWD013) | Weir 2 (CWD012) | Both |
+|---|---:|---:|---:|
+| Max stage (m) | 1.41 | 1.80 | — |
+| Max stored volume (ML) | 146.5 | 139.1 | — |
+| Max Dupuit Q (ML/day) | 18.95 | 7.82 | — |
+| Dupuit total (ML) | 542.0 | 326.1 | **868.1** |
+| Thiem total (ML) | 354.9 | 213.2 | 568.1 |
+| Infiltration supply, f=0.021 (ML) | 114.9 | 79.3 | 194.2 |
+| Recharge = min(supply, Dupuit) (ML) | 114.9 | 79.3 | **194.2** |
+| Invalid hours (r ≥ R) | 0 | 0 | 0 |
+
+**Observed logger stage (23 Aug – 6 Oct 2026) with default curves/parameters
+reproduces the companion `rechargecalucation` app:** Dupuit 277.1 ML (W1) +
+158.6 ML (W2) = **435.7 ML**; Thiem 182.2 + 104.7 = 286.9 ML; infiltration
+62.7 + 36.1 = 98.7 ML; recharge = min = **98.7 ML**.
+
+---
+
+## 9. Key caveats
 
 1. **Hourly rainfall is measured only for 6–25 Aug 2026**; outside that window hourly
    timing is reconstructed from daily data. Daily maximum stage is more robust than
@@ -260,20 +304,23 @@ daily rainfall is a larger-area average and lags/misses some local storms.
 
 ---
 
-## 9. Reproducibility
+## 10. Reproducibility
 
 ```bash
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-All calculations are in `simulation_core.py`; the app calls:
+All rainfall–stage calculations are in `simulation_core.py`; Dupuit–Thiem
+calculations are in `dupuit_core.py`. The app calls:
 
 - `build_hourly_rain(forcing, bias_correct, use_gauge, start_date, end_date)`
 - `simulate(weir, rain_series, a_eff_ha, f_loss, substeps=6)`
 - `comparison_stats(weir, sim_df, obs_hourly)`
 - `full_period_summary(weir, sim_df, rain_series)`
 - `build_daily_table(sim1, sim2, rain_series, sources, obs1, obs2)`
+- `dupuit_core.normalize_curve`, `compute_hourly_dupuit`, `summarize`,
+  `combined_summary`, `stage_metrics` (Dupuit–Thiem recharge tab)
 
 To change the period, rainfall product, bias correction, gauge usage, `A_eff`, `f`
 or substeps, use the sidebar — all outputs, charts and statistics update live.
