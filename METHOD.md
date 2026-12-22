@@ -247,8 +247,12 @@ rainfall model, default) or the **observed logger stage** (23 Aug–1 Oct Weir 1
 23 Aug–6 Oct Weir 2 within the selected period).
 
 Editable in the app: stage–area control points `A(h)` for each weir (piecewise
-linear; defaults = the design curves in §4), `K`, `R`, `f` (infiltration supply) and
-the annualisation period. Parameters fixed: `h0 = b = 10 m`, `h_w = 20 + h`.
+linear; shown open by default with the design curves in §4 pre-filled —
+W1 `(0,0) → (0.40,11.0) → (2.23,16.0)`, W2 `(0,0) → (0.10,7.95) → (1.80,7.95)` —
+and a **Reset curves to design defaults** button), `K`, `R`, `f` (infiltration
+supply) and the annualisation period. A stage-relationship chart (area, volume,
+Dupuit/Thiem Q and infiltration supply vs stage) is displayed by default for the
+active curves. Parameters fixed: `h0 = b = 10 m`, `h_w = 20 + h`.
 
 ```
 r(h)   = sqrt(A(h) / pi)                                   equivalent pond radius (m)

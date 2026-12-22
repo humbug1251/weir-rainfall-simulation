@@ -20,10 +20,14 @@ actual weir logger records:
 - **Calibrated** separately for each weir against observed daily-maximum stage.
 - **Dupuit–Thiem recharge tab** (same method as the companion
   [rechargecalucation](https://github.com/humbug1251/rechargecalucation) app):
-  editable stage–area control points `A(h)`, `K`, `R` and `f`, applied to either the
-  **simulated stage** or the **observed logger stage**; computes Dupuit Q, Thiem Q,
-  equivalent radius, infiltration supply and `recharge = min(supply, Dupuit)`,
-  with hourly tables/CSV downloads, charts and a stage calculator.
+  the editable stage–area curve `A(h)` is shown open by default (design-curve control
+  points: W1 `(0,0) → (0.40,11.0) → (2.23,16.0)`, W2 `(0,0) → (0.10,7.95) → (1.80,7.95)`)
+  with a **Reset curves to design defaults** button and a default stage-relationship
+  chart (area, volume, Dupuit/Thiem Q, infiltration vs stage). Editable `K`, `R`, `f`
+  apply to either the **simulated stage** or the **observed logger stage**; computes
+  Dupuit Q, Thiem Q, equivalent radius, infiltration supply and
+  `recharge = min(supply, Dupuit)`, with hourly tables/CSV downloads, charts and a
+  stage calculator.
 - Interactive charts, calibration/validation statistics, water balance, monthly
   summary, rainfall-product sensitivity, full daily/hourly tables and CSV downloads.
 - All model parameters are editable in the sidebar (plus `A(h)` control points in the

@@ -453,15 +453,22 @@ with tab_dupuit:
         "**Recharge = min(infiltration supply A·f, Dupuit acceptance Q).**"
     )
 
-    with st.expander("Editable stage–area curves A(h) — control points (stage m, area ha)", expanded=False):
+    with st.expander("Editable stage–area curves A(h) — control points (stage m, area ha)", expanded=True):
         st.caption("Piecewise linear between rows. Defaults = design curves used in the rainfall simulation. "
                    "Editing these control points changes the Dupuit–Thiem calculation below (the rainfall "
                    "simulation above keeps the fixed design curves).")
+        rc1, rc2 = st.columns([4, 1])
+        with rc2:
+            if st.button("Reset curves to design defaults", key="reset_dup_curves"):
+                for k in ("dup_curve_W1", "dup_curve_W2"):
+                    st.session_state.pop(k, None)
+                st.rerun()
         curve_editor = {}
         ce1, ce2 = st.columns(2)
         for col, w in ((ce1, "W1"), (ce2, "W2")):
             with col:
-                st.markdown(f"**{core.GEOM[w]['label']}** — crest {core.GEOM[w]['crest']:g} m")
+                st.markdown(f"**{core.GEOM[w]['label']}** — crest {core.GEOM[w]['crest']:g} m — "
+                            f"default points {dc.DEFAULT_CURVES[w]['points']}")
                 curve_editor[w] = st.data_editor(
                     dc.default_curve_df(w), num_rows="dynamic", key=f"dup_curve_{w}",
                     column_config={
@@ -479,6 +486,36 @@ with tab_dupuit:
         elif warns:
             st.caption(f"{core.GEOM[w]['name']}: " + " ".join(warns))
         curves[w] = (stages, areas)
+
+    # stage relationship curves (default view): A(h), V(h), Q(h), infiltration vs stage
+    fig_rel = make_subplots(rows=2, cols=2,
+                            subplot_titles=("Pond area A(h) — ha", "Stored volume V(h) — ML",
+                                            "Dupuit & Thiem Q(h) — ML/day", "Infiltration supply A(h)·f — ML/day"))
+    for w in ("W1", "W2"):
+        st_w, ar_w = curves[w]
+        col = core.GEOM[w]["color"]
+        nm = core.GEOM[w]["name"]
+        crest_w = float(core.GEOM[w]["crest"])
+        hg = np.linspace(0.0, crest_w, 300)
+        A_g = dc.area_ha(hg, st_w, ar_w)
+        V_g = dc.volume_m3(hg, st_w, ar_w) / 1000.0
+        qd, qt = dc.dupuit_thiem_m3_day(hg, st_w, ar_w, K, R)
+        inf = A_g * 1e4 * f_dup / 1000.0
+        fig_rel.add_trace(go.Scatter(x=hg, y=A_g, name=f"{nm} A(h)", line=dict(color=col, width=2),
+                                     legendgroup=nm), row=1, col=1)
+        fig_rel.add_trace(go.Scatter(x=hg, y=V_g, name=f"{nm} V(h)", line=dict(color=col, width=2),
+                                     legendgroup=nm, showlegend=False), row=1, col=2)
+        fig_rel.add_trace(go.Scatter(x=hg, y=qd / 1000.0, name=f"{nm} Dupuit", line=dict(color=col, width=2),
+                                     legendgroup=nm, showlegend=False), row=2, col=1)
+        fig_rel.add_trace(go.Scatter(x=hg, y=qt / 1000.0, name=f"{nm} Thiem", line=dict(color=col, width=1.4, dash="dot"),
+                                     legendgroup=nm, showlegend=False), row=2, col=1)
+        fig_rel.add_trace(go.Scatter(x=hg, y=inf, name=f"{nm} infiltration", line=dict(color=col, width=1.6, dash="dash"),
+                                     legendgroup=nm, showlegend=False), row=2, col=2)
+    fig_rel.update_xaxes(title_text="stage h (m)")
+    fig_rel.update_layout(height=460, margin=dict(l=45, r=15, t=45, b=40), template="plotly_white",
+                          legend=dict(orientation="h", y=1.04),
+                          title=dict(text=f"Stage relationship — design curves, K={K:g} m/day, R={R:g} m, f={f_dup:.3f} m/day", font=dict(size=13)))
+    st.plotly_chart(fig_rel, width="stretch")
 
     st.markdown("#### Stage series to use for Dupuit–Thiem")
     stage_source = st.radio(
