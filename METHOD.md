@@ -247,18 +247,21 @@ rainfall model, default) or the **observed logger stage** (23 Aug–1 Oct Weir 1
 23 Aug–6 Oct Weir 2 within the selected period).
 
 Editable in the app: stage–area control points `A(h)` for each weir (piecewise
-linear; shown open by default with **detailed design-curve points** pre-filled:
-W1 10 points `(0,0) → (0.10,2.75) → ... → (0.40,11.0) → ... → (2.23,16.0)`,
-W2 7 points `(0,0) → (0.05,3.975) → (0.10,7.95) → ... → (1.80,7.95)` — same design
-curves as §4; 16 ha and 7.95 ha are the design-curve areas at the crest, and the
-flat W2 segment is a design assumption, not a physical limit). A **curve preset**
-selector offers the project **siltation curve** (`recharge_trial/cumulative_weirs.py`):
-W1 knee at 0.45 m / 11 ha → 16 ha at 2.23 m; W2 exponential growth to **10 ha** at
-crest 1.80 m. Rows can be edited/added freely and a **Reset table to preset
-defaults** button restores them. `K`, `R`, `f` (infiltration supply) and the
-annualisation period are editable; a stage-relationship chart (area, volume,
-Dupuit/Thiem Q and infiltration supply vs stage) is displayed by default for the
-active curves. Parameters fixed: `h0 = b = 10 m`, `h_w = 20 + h`.
+linear; shown open by default with **detailed points** pre-filled:
+W1 10 points `(0,0) → (0.10,2.75) → ... → (0.40,11.0) → ... → (2.23,16.0)`
+(same as the simulation design curve);
+**W2 default 7 points** `(0,0) → (0.05,2.0) → (0.10,4.0) → (0.525,5.0) → (0.95,6.0)
+→ (1.375,7.0) → (1.80,8.0)` — **4 ha at 0.10 m increasing linearly to 8 ha at crest
+1.80 m**). A **curve preset** selector offers the project **siltation curve**
+(`recharge_trial/cumulative_weirs.py`): W1 knee at 0.45 m / 11 ha → 16 ha at
+2.23 m; W2 exponential growth to **10 ha** at crest 1.80 m. Rows can be edited/added
+freely and a **Reset table to preset defaults** button restores them. `K`, `R`, `f`
+(infiltration supply) and the annualisation period are editable; a
+stage-relationship chart (area, volume, Dupuit/Thiem Q and infiltration supply vs
+stage) is displayed by default for the active curves. Parameters fixed:
+`h0 = b = 10 m`, `h_w = 20 + h`.
+*(The rainfall-stage simulation still uses the fixed report design curves in §4;
+only the Dupuit–Thiem curves were changed to the new W2 default.)*
 
 ```
 r(h)   = sqrt(A(h) / pi)                                   equivalent pond radius (m)
@@ -278,18 +281,18 @@ totals. Storage is a state and recharge is a flux — do not add them.
 | Item | Weir 1 (CWD013) | Weir 2 (CWD012) | Both |
 |---|---:|---:|---:|
 | Max stage (m) | 1.41 | 1.80 | — |
-| Max stored volume (ML) | 146.5 | 139.1 | — |
-| Max Dupuit Q (ML/day) | 18.95 | 7.82 | — |
-| Dupuit total (ML) | 542.0 | 326.1 | **868.1** |
-| Thiem total (ML) | 354.9 | 213.2 | 568.1 |
-| Infiltration supply, f=0.021 (ML) | 114.9 | 79.3 | 194.2 |
-| Recharge = min(supply, Dupuit) (ML) | 114.9 | 79.3 | **194.2** |
+| Max stored volume (ML) | 146.5 | 104.0 | — |
+| Max Dupuit Q (ML/day) | 18.95 | 7.88 | — |
+| Dupuit total (ML) | 542.0 | 227.5 | **769.5** |
+| Thiem total (ML) | 354.9 | 148.4 | 503.3 |
+| Infiltration supply, f=0.021 (ML) | 114.9 | 51.5 | 166.4 |
+| Recharge = min(supply, Dupuit) (ML) | 114.9 | 51.5 | **166.4** |
 | Invalid hours (r ≥ R) | 0 | 0 | 0 |
 
-**Observed logger stage (23 Aug – 6 Oct 2026) with default curves/parameters
-reproduces the companion `rechargecalucation` app:** Dupuit 277.1 ML (W1) +
-158.6 ML (W2) = **435.7 ML**; Thiem 182.2 + 104.7 = 286.9 ML; infiltration
-62.7 + 36.1 = 98.7 ML; recharge = min = **98.7 ML**.
+**Observed logger stage (23 Aug – 6 Oct 2026) with default curves/parameters:**
+Dupuit 277.1 ML (W1) + 111.0 ML (W2) = **388.1 ML**; Thiem 255.4 ML; infiltration
+83.4 ML; recharge = min = **83.4 ML**. (With the previous flat 7.95 ha W2 curve the
+totals were 435.7 / 286.9 / 98.7 ML.)
 
 ---
 

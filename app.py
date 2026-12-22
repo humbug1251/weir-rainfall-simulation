@@ -459,11 +459,11 @@ with tab_dupuit:
     )
 
     with st.expander("Editable stage–area curves A(h) — control points (stage m, area ha)", expanded=True):
-        st.caption("Piecewise linear between rows. Detailed default = the report design curves: "
+        st.caption("Piecewise linear between rows. Default curve: "
                    "Weir 1 11 ha at 0.40 m ramping linearly to 16 ha at crest 2.23 m; "
-                   "Weir 2 7.95 ha at 0.10 m and held flat to 1.80 m (the design assumes the shallow pond "
-                   "is fully spread by 10 cm). The flat W2 segment is a design assumption, not a physical "
-                   "limit. Choose the siltation preset to let W2 grow to 10 ha at crest, or add/edit rows freely.")
+                   "Weir 2 4.0 ha at 0.10 m increasing linearly to 8.0 ha at crest 1.80 m. "
+                   "Choose the siltation preset for the alternative curve (W2 exponential to 10 ha at crest), "
+                   "or add/edit rows freely.")
         preset = st.radio("Curve preset", list(dc.CURVE_PRESETS.keys()), horizontal=True,
                           key="dup_curve_preset", on_change=_reset_curve_editors)
         rc1, rc2 = st.columns([4, 1])

@@ -21,11 +21,12 @@ actual weir logger records:
 - **Dupuit–Thiem recharge tab** (same method as the companion
   [rechargecalucation](https://github.com/humbug1251/rechargecalucation) app):
   the editable stage–area curve `A(h)` is shown open by default with **detailed
-  control points** along the report design curves (W1: 10 points from `(0,0)` to
-  `(2.23,16.0)`, linear 11→16 ha above 0.40 m; W2: 7 points from `(0,0)` to
-  `(1.80,7.95)`, flat 7.95 ha above 0.10 m by design). A **curve preset** selector
-  also offers the project siltation curve where W2 grows to 10 ha at crest; rows can
-  be edited/added freely, with a **Reset table to preset defaults** button and a
+  control points** (W1: 10 points from `(0,0)` to `(2.23,16.0)`, linear 11→16 ha
+  above 0.40 m; W2: 7 points `(0,0) → (0.05,2.0) → (0.10,4.0) → (0.525,5.0) →
+  (0.95,6.0) → (1.375,7.0) → (1.80,8.0)`, i.e. 4 ha at 0.10 m increasing linearly
+  to 8 ha at crest 1.80 m). A **curve preset** selector also offers the project
+  siltation curve where W2 grows exponentially to 10 ha at crest; rows can be
+  edited/added freely, with a **Reset table to preset defaults** button and a
   default stage-relationship chart (area, volume, Dupuit/Thiem Q, infiltration vs
   stage). Editable `K`, `R`, `f` apply to either the **simulated stage** or the
   **observed logger stage**; computes Dupuit Q, Thiem Q, equivalent radius,
@@ -96,18 +97,21 @@ If your Streamlit app subdomain differs, update the URL in that workflow file.
 ### Dupuit–Thiem recharge (default K = 3 m/day, R = 250 m, f = 0.021 m/day)
 
 Using the **simulated stage** over 15 Jul – 17 Dec 2026 (3,744 hourly steps) and the
-editable design curves:
+default stage curves (W1 11→16 ha; W2 4→8 ha):
 
 | Item | Weir 1 | Weir 2 | Both |
 |---|---:|---:|---:|
-| Dupuit total (ML) | 542.0 | 326.1 | **868.1** |
-| Thiem total (ML) | 354.9 | 213.2 | 568.1 |
-| Infiltration supply (ML) | 114.9 | 79.3 | 194.2 |
-| Recharge = min(supply, Dupuit) (ML) | 114.9 | 79.3 | **194.2** |
+| Max stored volume (ML) | 146.5 | 104.0 | — |
+| Max Dupuit Q (ML/day) | 18.95 | 7.88 | — |
+| Dupuit total (ML) | 542.0 | 227.5 | **769.5** |
+| Thiem total (ML) | 354.9 | 148.4 | 503.3 |
+| Infiltration supply (ML) | 114.9 | 51.5 | 166.4 |
+| Recharge = min(supply, Dupuit) (ML) | 114.9 | 51.5 | **166.4** |
 
-Using the **observed logger stage** (23 Aug – 6 Oct 2026) with the same defaults
-reproduces the companion `rechargecalucation` app: Dupuit **435.7 ML** (277.1 + 158.6),
-Thiem 286.9 ML, infiltration 98.7 ML, recharge = min **98.7 ML**.
+Using the **observed logger stage** (23 Aug – 6 Oct 2026) with the same defaults:
+Dupuit **388.1 ML** (W1 277.1 + W2 111.0), Thiem 255.4 ML, infiltration 83.4 ML,
+recharge = min **83.4 ML**. (With the previous flat 7.95 ha W2 curve these were
+435.7 / 286.9 / 98.7 ML.)
 
 ### Validation against the weir logger (daily maximum stage)
 

@@ -25,10 +25,11 @@ H0 = 10.0     # saturated thickness h0 = b (m)
 B = 10.0      # aquifer thickness in Thiem (m)
 HW0 = 20.0    # pond-side head at stage 0 (m above aquifer base)
 
-# Detailed design-curve points (same piecewise-linear design curve as the report:
-# W1 11 ha at 0.40 m -> 16 ha at 2.23 m; W2 7.95 ha at 0.10 m, held flat to 1.80 m).
-# More rows are included for visibility/interpolation; the mid-segment W1 points are
-# placed every 0.366 m so area increases exactly 1 ha per row.
+# Detailed default stage-area points:
+#   Weir 1: 11 ha at 0.40 m -> linear to 16 ha at crest 2.23 m
+#   Weir 2: 4.0 ha at 0.10 m -> linear to 8.0 ha at crest 1.80 m
+# Mid-segment points are evenly spaced along the straight segments (W1 +1 ha per row;
+# W2 +1 ha per 0.425 m).
 DEFAULT_CURVES = {
     "W1": dict(
         name="Weir 1", code="CWD013", crest=2.23, color="#2563eb",
@@ -37,8 +38,8 @@ DEFAULT_CURVES = {
     ),
     "W2": dict(
         name="Weir 2", code="CWD012", crest=1.80, color="#dc2626",
-        points=[(0.0, 0.0), (0.05, 3.975), (0.10, 7.95), (0.50, 7.95),
-                (1.00, 7.95), (1.50, 7.95), (1.80, 7.95)],
+        points=[(0.0, 0.0), (0.05, 2.00), (0.10, 4.00), (0.525, 5.00),
+                (0.95, 6.00), (1.375, 7.00), (1.80, 8.00)],
     ),
 }
 
@@ -60,7 +61,7 @@ SILTATION_CURVES = {
 }
 
 CURVE_PRESETS = {
-    "Detailed design curve (report default)": DEFAULT_CURVES,
+    "Default curve (W2: 4 ha @ 0.10 m → 8 ha @ 1.80 m)": DEFAULT_CURVES,
     "Siltation curve (W2 rises to 10 ha at crest)": SILTATION_CURVES,
 }
 
