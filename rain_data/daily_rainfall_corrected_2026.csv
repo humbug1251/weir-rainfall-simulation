@@ -1,0 +1,157 @@
+date,rain_mm,source,max_hourly_mm
+2026-07-15,0.0,IMD,0.0
+2026-07-16,0.0,IMD,0.0
+2026-07-17,0.0,IMD,0.0
+2026-07-18,0.0,IMD,0.0
+2026-07-19,1.9,IMD,1.14
+2026-07-20,0.0,IMD,0.0
+2026-07-21,30.2,IMD,9.06
+2026-07-22,0.4,IMD,0.24
+2026-07-23,7.8,IMD,2.34
+2026-07-24,2.7,IMD,0.81
+2026-07-25,2.4,IMD,0.72
+2026-07-26,0.0,IMD,0.0
+2026-07-27,0.3,IMD,0.18
+2026-07-28,29.0,IMD,8.7
+2026-07-29,14.1,IMD,4.23
+2026-07-30,0.0,IMD,0.0
+2026-07-31,4.1,IMD,1.23
+2026-08-01,0.0,IMD,0.0
+2026-08-02,0.0,IMD,0.0
+2026-08-03,19.1,IMD,5.73
+2026-08-04,19.9,IMD,5.97
+2026-08-05,16.0,IMD,4.8
+2026-08-06,0.5,gauge,0.25
+2026-08-07,9.75,gauge,3.5
+2026-08-08,0.0,gauge,0.0
+2026-08-09,0.0,gauge,0.0
+2026-08-10,8.5,gauge,3.25
+2026-08-11,94.5,gauge,32.25
+2026-08-12,0.0,gauge,0.0
+2026-08-13,0.0,gauge,0.0
+2026-08-14,0.0,gauge,0.0
+2026-08-15,0.0,gauge,0.0
+2026-08-16,12.75,gauge,10.25
+2026-08-17,39.5,gauge,15.25
+2026-08-18,10.0,gauge,5.0
+2026-08-19,4.75,gauge,4.25
+2026-08-20,3.0,gauge,1.5
+2026-08-21,0.0,gauge,0.0
+2026-08-22,0.75,gauge,0.25
+2026-08-23,4.0,gauge,2.5
+2026-08-24,0.75,gauge,0.75
+2026-08-25,4.0,gauge,2.0
+2026-08-26,8.773,IMERG-E (bias-corrected),2.632
+2026-08-27,35.09,IMERG-E (bias-corrected),10.527
+2026-08-28,0.552,IMERG-E (bias-corrected),0.331
+2026-08-29,38.28,IMERG-E (bias-corrected),11.484
+2026-08-30,10.122,IMERG-E (bias-corrected),3.037
+2026-08-31,0.245,IMERG-E (bias-corrected),0.147
+2026-09-01,16.809,IMERG-E (bias-corrected),5.043
+2026-09-02,12.269,IMERG-E (bias-corrected),3.681
+2026-09-03,8.527,IMERG-E (bias-corrected),2.558
+2026-09-04,6.503,IMERG-E (bias-corrected),1.951
+2026-09-05,5.705,IMERG-E (bias-corrected),1.712
+2026-09-06,6.319,IMERG-E (bias-corrected),1.896
+2026-09-07,0.123,IMERG-E (bias-corrected),0.074
+2026-09-08,0.0,IMERG-E (bias-corrected),0.0
+2026-09-09,0.0,IMERG-E (bias-corrected),0.0
+2026-09-10,0.0,IMERG-E (bias-corrected),0.0
+2026-09-11,2.147,IMERG-E (bias-corrected),0.644
+2026-09-12,0.613,IMERG-E (bias-corrected),0.368
+2026-09-13,1.35,IMERG-E (bias-corrected),0.81
+2026-09-14,22.207,IMERG-E (bias-corrected),6.662
+2026-09-15,0.429,IMERG-E (bias-corrected),0.258
+2026-09-16,0.0,IMERG-E (bias-corrected),0.0
+2026-09-17,4.478,IMERG-E (bias-corrected),1.343
+2026-09-18,0.0,IMERG-E (bias-corrected),0.0
+2026-09-19,0.0,IMERG-E (bias-corrected),0.0
+2026-09-20,0.0,IMERG-E (bias-corrected),0.0
+2026-09-21,0.0,IMERG-E (bias-corrected),0.0
+2026-09-22,0.0,IMERG-E (bias-corrected),0.0
+2026-09-23,0.0,IMERG-E (bias-corrected),0.0
+2026-09-24,3.558,IMERG-E (bias-corrected),1.067
+2026-09-25,0.0,IMERG-E (bias-corrected),0.0
+2026-09-26,5.337,IMERG-E (bias-corrected),1.601
+2026-09-27,10.552,IMERG-E (bias-corrected),3.165
+2026-09-28,4.233,IMERG-E (bias-corrected),1.27
+2026-09-29,0.0,IMERG-E (bias-corrected),0.0
+2026-09-30,0.0,IMERG-E (bias-corrected),0.0
+2026-10-01,0.0,IMERG-E (bias-corrected),0.0
+2026-10-02,0.0,IMERG-E (bias-corrected),0.0
+2026-10-03,0.0,IMERG-E (bias-corrected),0.0
+2026-10-04,0.0,IMERG-E (bias-corrected),0.0
+2026-10-05,0.0,IMERG-E (bias-corrected),0.0
+2026-10-06,11.963,IMERG-E (bias-corrected),3.589
+2026-10-07,0.061,IMERG-E (bias-corrected),0.037
+2026-10-08,0.061,IMERG-E (bias-corrected),0.037
+2026-10-09,0.0,IMERG-E (bias-corrected),0.0
+2026-10-10,0.0,IMERG-E (bias-corrected),0.0
+2026-10-11,67.849,IMERG-E (bias-corrected),20.355
+2026-10-12,0.0,IMERG-E (bias-corrected),0.0
+2026-10-13,0.0,IMERG-E (bias-corrected),0.0
+2026-10-14,0.0,IMERG-E (bias-corrected),0.0
+2026-10-15,3.374,IMERG-E (bias-corrected),1.012
+2026-10-16,0.0,IMERG-E (bias-corrected),0.0
+2026-10-17,0.0,IMERG-E (bias-corrected),0.0
+2026-10-18,0.0,IMERG-E (bias-corrected),0.0
+2026-10-19,0.0,IMERG-E (bias-corrected),0.0
+2026-10-20,0.0,IMERG-E (bias-corrected),0.0
+2026-10-21,0.0,IMERG-E (bias-corrected),0.0
+2026-10-22,0.0,IMERG-E (bias-corrected),0.0
+2026-10-23,0.0,IMERG-E (bias-corrected),0.0
+2026-10-24,1.104,IMERG-E (bias-corrected),0.663
+2026-10-25,0.0,IMERG-E (bias-corrected),0.0
+2026-10-26,0.0,IMERG-E (bias-corrected),0.0
+2026-10-27,0.0,IMERG-E (bias-corrected),0.0
+2026-10-28,0.0,IMERG-E (bias-corrected),0.0
+2026-10-29,11.717,IMERG-E (bias-corrected),3.515
+2026-10-30,0.491,IMERG-E (bias-corrected),0.294
+2026-10-31,0.0,IMERG-E (bias-corrected),0.0
+2026-11-01,0.0,IMERG-E (bias-corrected),0.0
+2026-11-02,0.0,IMD,0.0
+2026-11-03,0.0,IMD,0.0
+2026-11-04,0.0,IMD,0.0
+2026-11-05,0.0,IMD,0.0
+2026-11-06,0.0,IMD,0.0
+2026-11-07,0.0,IMD,0.0
+2026-11-08,0.0,IMD,0.0
+2026-11-09,0.0,IMD,0.0
+2026-11-10,0.0,IMD,0.0
+2026-11-11,0.0,IMD,0.0
+2026-11-12,0.0,IMD,0.0
+2026-11-13,0.0,IMD,0.0
+2026-11-14,0.0,IMD,0.0
+2026-11-15,0.0,IMD,0.0
+2026-11-16,0.0,IMD,0.0
+2026-11-17,0.0,IMD,0.0
+2026-11-18,0.0,IMD,0.0
+2026-11-19,0.0,IMD,0.0
+2026-11-20,0.0,IMD,0.0
+2026-11-21,0.0,IMD,0.0
+2026-11-22,0.0,IMD,0.0
+2026-11-23,0.0,IMD,0.0
+2026-11-24,0.0,IMD,0.0
+2026-11-25,0.0,IMD,0.0
+2026-11-26,0.0,IMD,0.0
+2026-11-27,0.0,IMD,0.0
+2026-11-28,0.0,IMD,0.0
+2026-11-29,0.0,IMD,0.0
+2026-11-30,0.0,IMD,0.0
+2026-12-01,0.0,IMD,0.0
+2026-12-02,0.0,IMD,0.0
+2026-12-03,0.0,IMD,0.0
+2026-12-04,0.0,IMD,0.0
+2026-12-05,0.0,IMD,0.0
+2026-12-06,0.1,IMD,0.06
+2026-12-07,0.0,IMD,0.0
+2026-12-08,0.0,IMD,0.0
+2026-12-09,0.0,IMD,0.0
+2026-12-10,0.3,IMD,0.18
+2026-12-11,0.3,IMD,0.18
+2026-12-12,6.1,IMD,1.83
+2026-12-13,0.0,IMD,0.0
+2026-12-14,0.0,IMD,0.0
+2026-12-15,0.0,IMD,0.0
+2026-12-16,0.0,IMD,0.0
+2026-12-17,0.0,IMD,0.0

@@ -387,8 +387,8 @@ with tab_cal:
         "**Weir 1 logger baseline drift:** the observed dry-stage floor rises over the record "
         "(~0.02 m on 23–26 Aug → ~0.30 m in early Sep → ~0.41 m from 14 Sep onwards). A single lumped "
         "model cannot follow a drifting logger datum, so full-period Weir 1 NSE is negative; the early "
-        "period (23 Aug–15 Sep) fits much better (NSE ≈ 0.31, R ≈ 0.62). Weir 2 is clean: full-period "
-        "R ≈ 0.82, NSE ≈ 0.65 (early period NSE ≈ 0.76, R ≈ 0.87)."
+        "period (23 Aug–15 Sep) fits much better (NSE ≈ 0.30, R ≈ 0.61). Weir 2 is clean: full-period "
+        "R ≈ 0.82, NSE ≈ 0.65 (early period NSE ≈ 0.75, R ≈ 0.87)."
     )
 
     st.markdown("#### Parameters & full-period water balance")

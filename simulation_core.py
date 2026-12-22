@@ -52,8 +52,8 @@ GEOM = {
 
 # Calibrated defaults (daily-max RMSE minimisation against the logger)
 DEFAULT_PARAMS = {
-    "W1": dict(a_eff_ha=145.0, f_loss=0.20),
-    "W2": dict(a_eff_ha=220.0, f_loss=0.40),
+    "W1": dict(a_eff_ha=160.0, f_loss=0.20),
+    "W2": dict(a_eff_ha=250.0, f_loss=0.40),
 }
 
 FORCINGS = [
@@ -154,14 +154,21 @@ def load_imd_daily() -> dict[date, float]:
 
 
 def load_gauge_hourly() -> tuple[pd.Series, set[date]]:
+    """Return CWD016 hourly totals and the full gauge window dates (6-25 Aug 2026).
+
+    The gauge window spans every calendar day between the first and last recorded
+    pulse (20 days); days with no tips inside the window are genuine 0 mm hours and
+    must NOT fall back to satellite/IMD rain.
+    """
     raw = json.loads((RAIN_DIR / "beak_cwd016_cat9_counter.json").read_text(encoding="utf-8"))
     df = pd.DataFrame([(pd.Timestamp(x["timestamp"]), float(x["value"])) for x in raw],
                       columns=["t", "mm"])
     df["t"] = pd.to_datetime(df["t"], utc=True).dt.tz_convert(TZ)
     df["hour"] = df["t"].dt.floor("h")
     hourly = df.groupby("hour")["mm"].sum()
-    days = set(df["t"].dt.date)
-    return hourly, days
+    d0, d1 = df["t"].dt.date.min(), df["t"].dt.date.max()
+    window_days = set(pd.date_range(d0, d1, freq="D").date)
+    return hourly, window_days
 
 
 def load_satellite() -> dict[str, dict[date, float]]:
@@ -194,8 +201,7 @@ def _daily_to_hourly(day: date, total_mm: float) -> pd.Series:
 
 
 def bias_factors() -> dict[str, float]:
-    _, gauge_days = load_gauge_hourly()
-    gauge_hour, _ = load_gauge_hourly()
+    gauge_hour, gauge_days = load_gauge_hourly()
     gtot = float(gauge_hour.sum())
     sat = load_satellite()
     res = {}

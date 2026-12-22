@@ -77,22 +77,28 @@ If your Streamlit app subdomain differs, update the URL in that workflow file.
 
 | Result | Weir 1 (CWD013) | Weir 2 (CWD012) |
 |---|---:|---:|
-| Calibrated `A_eff` (ha) | 145 | 220 |
+| Calibrated `A_eff` (ha) | 160 | 250 |
 | Calibrated `f` (m/day) | 0.20 | 0.40 |
 | Design crest (m) / capacity (ML) | 2.23 / 269.1 | 1.80 / 139.1 |
-| Simulated peak stage | **1.41 m** (11 Aug 2026 14:00) | **1.80 m crest** (11 Aug 2026 10:00) |
-| Peak storage | 146.5 ML | 139.1 ML |
-| Monsoon peak (15 Jul–30 Sep) | 1.41 m | 1.80 m |
-| Monsoon mean daily max | 0.39 m | 0.44 m |
-| Ponded days > 5 cm (monsoon) | 64 | 55 |
-| Total inflow | 1,095.7 ML | 1,610.5 ML |
-| Infiltration / seepage | 1,095.7 ML | 1,518.4 ML |
-| Spill over crest | 0 ML | **92.2 ML** (2 days / 7 h) |
+| Simulated peak stage | **1.47 m** (11 Aug 2026 14:00) | **1.80 m crest** (11 Aug 2026 10:00) |
+| Peak storage | 156.0 ML | 139.1 ML |
+| Monsoon peak (15 Jul–30 Sep) | 1.47 m | 1.80 m |
+| Monsoon mean daily max | 0.40 m | 0.49 m |
+| Ponded days > 5 cm (monsoon) | 66 | 56 |
+| Total inflow | 1,101.4 ML | 1,670.2 ML |
+| Infiltration / seepage | 1,101.4 ML | 1,548.3 ML |
+| Spill over crest | 0 ML | **122.0 ML** (2 days / 7 h) |
 | Final storage (17 Dec) | 0 ML | 0 ML |
 
-**Primary rainfall forcing (15 Jul – 17 Dec 2026):** 707.6 mm total; monsoon
-15 Jul – 30 Sep **592.6 mm** over 54 rain days; max daily 94.5 mm on 11 Aug
-(observed gauge); max hourly 32.25 mm/h on 11 Aug 10:00 IST.
+**Primary rainfall forcing (15 Jul – 17 Dec 2026):** **648.3 mm** total; monsoon
+15 Jul – 30 Sep **544.9 mm** over 49 rain days; max daily 94.5 mm on 11 Aug
+(observed gauge); max hourly 32.25 mm/h on 11 Aug 10:00 IST. Corrected hourly and
+daily series are saved in `rain_data/hourly_rainfall_corrected_2026.csv` and
+`rain_data/daily_rainfall_corrected_2026.csv`.
+The gauge window (6–25 Aug, 20 calendar days) uses observed CWD016 hourly rain
+including zero-rain hours; outside it, daily IMERG-Early is scaled by the corrected
+gauge-window factor **0.6135** (192.75 mm gauge / 314.20 mm IMERG-Early over the
+20 days) and disaggregated hourly.
 
 ### Dupuit–Thiem recharge (default K = 3 m/day, R = 250 m, f = 0.021 m/day)
 
@@ -101,15 +107,15 @@ default stage curves (W1 11→16 ha; W2 4→8 ha):
 
 | Item | Weir 1 | Weir 2 | Both |
 |---|---:|---:|---:|
-| Max stored volume (ML) | 146.5 | 104.0 | — |
-| Max Dupuit Q (ML/day) | 18.95 | 7.88 | — |
-| Dupuit total (ML) | 542.0 | 227.5 | **769.5** |
-| Thiem total (ML) | 354.9 | 148.4 | 503.3 |
-| Infiltration supply (ML) | 114.9 | 51.5 | 166.4 |
-| Recharge = min(supply, Dupuit) (ML) | 114.9 | 51.5 | **166.4** |
+| Max stored volume (ML) | 156.0 | 104.0 | — |
+| Max Dupuit Q (ML/day) | 19.86 | 7.88 | — |
+| Dupuit total (ML) | 547.5 | 235.9 | **783.4** |
+| Thiem total (ML) | 358.3 | 153.7 | 512.0 |
+| Infiltration supply (ML) | 115.5 | 53.5 | 169.0 |
+| Recharge = min(supply, Dupuit) (ML) | 115.5 | 53.5 | **169.0** |
 
 Using the **observed logger stage** (23 Aug – 6 Oct 2026) with the same defaults:
-Dupuit **388.1 ML** (W1 277.1 + W2 111.0), Thiem 255.4 ML, infiltration 83.4 ML,
+Dupuit **388.1 ML** (W1 277.1 + W2 111.0), Thiem 255.5 ML, infiltration 83.4 ML,
 recharge = min **83.4 ML**. (With the previous flat 7.95 ha W2 curve these were
 435.7 / 286.9 / 98.7 ML.)
 
@@ -117,28 +123,28 @@ recharge = min **83.4 ML**. (With the previous flat 7.95 ha W2 curve these were
 
 | Metric | Weir 1 (36 days, 23 Aug–1 Oct) | Weir 2 (45 days, 23 Aug–6 Oct) |
 |---|---:|---:|
-| RMSE | 0.286 m | 0.308 m |
-| MAE | 0.248 m | 0.195 m |
-| Bias (sim − obs) | −0.120 m | −0.055 m |
-| Pearson R (daily max) | 0.535 | **0.818** |
-| R² (daily max) | 0.286 | 0.670 |
-| Spearman rank R (daily max) | 0.252 | 0.830 |
-| Hourly stage Pearson R | 0.229 (823 h) | 0.671 (1,051 h) |
-| Hourly stage Spearman R | −0.053 | 0.599 |
-| Nash–Sutcliffe NSE (daily max) | −0.162 | **0.653** |
-| Early period (23 Aug–15 Sep) NSE / R | 0.31 / 0.62 | **0.76 / 0.87** |
+| RMSE | 0.288 m | 0.309 m |
+| MAE | 0.249 m | 0.197 m |
+| Bias (sim − obs) | −0.128 m | −0.045 m |
+| Pearson R (daily max) | 0.526 | **0.817** |
+| R² (daily max) | 0.276 | 0.668 |
+| Spearman rank R (daily max) | 0.232 | 0.827 |
+| Hourly stage Pearson R | 0.211 (823 h) | 0.671 (1,051 h) |
+| Hourly stage Spearman R | −0.073 | 0.589 |
+| Nash–Sutcliffe NSE (daily max) | −0.174 | **0.651** |
+| Early period (23 Aug–15 Sep) NSE / R | 0.30 / 0.61 | **0.75 / 0.87** |
 | Observed peak daily max | 1.456 m (30 Aug) | 1.762 m (1 Sep) |
-| Simulated peak on overlap | 0.905 m (29 Aug) | 1.515 m (29 Aug) |
+| Simulated peak on overlap | 0.883 m (29 Aug) | 1.540 m (29 Aug) |
 
 **Combined correlation (both weirs, 81 pooled station-days):** daily-max Pearson
-**R = 0.760**, R² = 0.578, Spearman = 0.688. The full machine-readable statistics are
+**R = 0.759**, R² = 0.577, Spearman = 0.681. The full machine-readable statistics are
 in `validation_stats.json`.
 
 Weir 1's observed dry-stage baseline drifts upward over the record
 (~0.02 m on 23–26 Aug → ~0.30 m in early Sep → ~0.41 m from 14 Sep onwards), likely
 a logger zero-drift/sediment-floor change. A single lumped model cannot reproduce a
 drifting datum, which is why its full-period NSE is negative even though the event
-peaks correlate (R ≈ 0.54; early period NSE ≈ 0.31).
+peaks correlate (R ≈ 0.53; early period NSE ≈ 0.30).
 
 ## Bundled data
 
@@ -150,6 +156,8 @@ peaks correlate (R ≈ 0.54; early period NSE ≈ 0.31).
 | `rain_data/SATELLITE_daily_site_2026-08-06_to_2026-11-01.csv` | Daily satellite rainfall at site (CHIRPS, IMERG Early/Late, PERSIANN, GPCP) |
 | `rain_data/IMD_Yamunanagar_daily_from_pdfs.csv` | IMD Yamuna Nagar district daily rainfall extracted from IMD PDF reports (15 Jul–17 Dec 2026) |
 | `rain_data/YAMUNANAGAR_IMD_district_daily.csv` | Dashboard IMD district daily CSV (fallback / gap fill) |
+| `rain_data/hourly_rainfall_corrected_2026.csv` | **Corrected model hourly rainfall** (15 Jul–17 Dec 2026, 3,744 rows; 648.3 mm total) — gauge hourly 6–25 Aug, bias-corrected IMERG-Early / IMD elsewhere, with source column |
+| `rain_data/daily_rainfall_corrected_2026.csv` | Daily totals and max hourly of the corrected rainfall (156 days) |
 
 Weir logger QC: record starts 23 Aug 2026; logger spikes `h > 2.5 m` dropped;
 negative stages clipped to 0; hourly stage = median of the 15-minute readings (IST).

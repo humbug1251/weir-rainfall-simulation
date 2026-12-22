@@ -60,14 +60,21 @@ the 10 Dec report day is filled from the dashboard CSV.
 ### 3.2 Primary hourly rainfall series
 
 - **6–25 Aug 2026** — observed CWD016 hourly totals (0.25 mm per tip, aggregated by
-  clock hour IST). Total **192.75 mm** over 480 hours; peak **32.25 mm/h** on
-  11 Aug 10:00 IST.
+  clock hour IST). Total **192.75 mm** over the full 20-day gauge window (480 hours,
+  including zero-rain hours); peak **32.25 mm/h** on 11 Aug 10:00 IST.
 - **26 Aug – 1 Nov 2026** — IMERG V07 Early daily rainfall at the site,
-  **bias-corrected** to the gauge window: factor = gauge total / satellite total over
-  the 13 rainy gauge days within 6–25 Aug = **0.6872** (computed automatically by the
-  app from the bundled data), then disaggregated to hourly.
+  **bias-corrected** to the gauge window: factor = gauge total (192.75 mm) / satellite
+  total over the full 20-day window (314.20 mm) = **0.6135** (computed automatically
+  by the app from the bundled data), then disaggregated to hourly.
 - **15 Jul – 5 Aug and 2 Nov – 17 Dec 2026** — IMD Yamuna Nagar district daily
   rainfall, disaggregated to hourly.
+
+> Correction note: zero-rain hours inside the 6–25 Aug gauge window are kept as
+> gauge 0 mm (they do not fall back to satellite). The bias factor uses the full
+> 20-day gauge window. The corrected hourly series is bundled as
+> `rain_data/hourly_rainfall_corrected_2026.csv` (and daily totals as
+> `rain_data/daily_rainfall_corrected_2026.csv`): 3,744 hourly rows; 648.3 mm total;
+> 544.9 mm monsoon.
 
 ### 3.3 Daily → hourly storm hyetograph
 
@@ -82,14 +89,14 @@ shape (derived from the observed CWD016 storms) is applied:
 This preserves daily totals and gives plausible afternoon-peaked monsoon storms.
 It is a reconstruction — only 6–25 Aug has measured hourly rainfall.
 
-### 3.4 Bias factors (gauge window 6–25 Aug, gauge total 192.75 mm)
+### 3.4 Bias factors (full gauge window 6–25 Aug, 20 days; gauge total 192.75 mm)
 
 | Satellite product | Bias factor |
 |---|---:|
-| IMERG V07 Early 0.1° | 0.6872 |
-| IMERG V07 Late 0.1° | 0.7149 |
-| CHIRPS v2 0.05° | 0.7338 |
-| IMERG/CHIRPS blend | 0.7097 |
+| IMERG V07 Early 0.1° | 0.6135 |
+| IMERG V07 Late 0.1° | 0.6359 |
+| CHIRPS v2 0.05° | 0.6181 |
+| IMERG/CHIRPS blend | 0.6158 |
 
 The same bias-correction approach is applied to each satellite product when selected
 in the app (toggle off to use raw satellite totals).
@@ -155,8 +162,8 @@ Calibrated separately for each weir by grid search + local refinement minimising
 
 | Parameter | Search range | Weir 1 | Weir 2 |
 |---|---|---:|---:|
-| `A_eff` (ha) | 40–220 (W1) / 80–220 (W2) | **145** | **220** |
-| `f` (m/day) | 0.05–0.50 | **0.20** | **0.40** |
+| `A_eff` (ha) | 80–280 (W1) / 120–340 (W2) | **160** | **250** |
+| `f` (m/day) | 0.10–0.60 | **0.20** | **0.40** |
 | substeps | 1–6 per hour | 6 | 6 |
 
 ---
@@ -167,28 +174,28 @@ Calibrated separately for each weir by grid search + local refinement minimising
 
 | Item | Weir 1 (CWD013) | Weir 2 (CWD012) |
 |---|---:|---:|
-| Simulated peak stage | **1.41 m** (11 Aug 2026 14:00 IST) | **1.80 m crest** (11 Aug 2026 10:00 IST) |
-| Peak storage | 146.5 ML | 139.1 ML |
-| Monsoon peak stage (15 Jul–30 Sep) | 1.41 m | 1.80 m |
-| Monsoon mean daily max | 0.39 m | 0.44 m |
-| Ponded days > 5 cm (full / monsoon) | 80 / 64 | 68 / 55 |
-| Days > 1.0 m | 5 | 15 |
-| Total inflow | 1,095.7 ML | 1,610.5 ML |
-| — direct rain on pond | 69.7 ML | 53.8 ML |
-| — catchment runoff | 1,026.0 ML | 1,556.7 ML |
-| Infiltration / seepage | 1,095.7 ML | 1,518.4 ML |
-| Spill over crest | 0 ML | **92.2 ML** (2 days / 7 hours at crest) |
+| Simulated peak stage | **1.47 m** (11 Aug 2026 14:00 IST) | **1.80 m crest** (11 Aug 2026 10:00 IST) |
+| Peak storage | 156.0 ML | 139.1 ML |
+| Monsoon peak stage (15 Jul–30 Sep) | 1.47 m | 1.80 m |
+| Monsoon mean daily max | 0.40 m | 0.49 m |
+| Ponded days > 5 cm (full / monsoon) | 84 / 66 | 69 / 56 |
+| Days > 1.0 m | 5 | 17 |
+| Total inflow | 1,101.4 ML | 1,670.2 ML |
+| — direct rain on pond | 64.2 ML | 49.4 ML |
+| — catchment runoff | 1,037.3 ML | 1,620.7 ML |
+| Infiltration / seepage | 1,101.4 ML | 1,548.3 ML |
+| Spill over crest | 0 ML | **122.0 ML** (2 days / 7 hours at crest) |
 | Final storage 17 Dec | 0 ML | 0 ML |
-| Water-balance error | 0.00 ML | −0.07 ML |
+| Water-balance error | 0.00 ML | −0.06 ML |
 
 ### 7.2 Rainfall summary (primary forcing, bias-corrected IMERG Early + gauge)
 
 | Period | Rainfall | Rain days (>0.1 mm) |
 |---|---:|---:|
-| Full period 15 Jul – 17 Dec 2026 | 707.6 mm | 63 |
-| Monsoon 15 Jul – 30 Sep 2026 | **592.6 mm** | 54 |
-| Post-monsoon 1 Oct – 17 Dec 2026 | 115.0 mm | 9 |
-| Observed gauge window 6–25 Aug 2026 | 192.75 mm | 13 |
+| Full period 15 Jul – 17 Dec 2026 | 648.3 mm | 58 |
+| Monsoon 15 Jul – 30 Sep 2026 | **544.9 mm** | 49 |
+| Post-monsoon 1 Oct – 17 Dec 2026 | 103.4 mm | 9 |
+| Observed gauge window 6–25 Aug 2026 | 192.75 mm | 13 rain days (20 days total) |
 
 Max daily 94.5 mm (11 Aug, gauge); max hourly 32.25 mm/h (11 Aug 10:00 IST).
 
@@ -196,42 +203,42 @@ Max daily 94.5 mm (11 Aug, gauge); max hourly 32.25 mm/h (11 Aug 10:00 IST).
 
 | Metric | Weir 1 (36 days, 23 Aug–1 Oct) | Weir 2 (45 days, 23 Aug–6 Oct) |
 |---|---:|---:|
-| RMSE (m) | 0.286 | 0.308 |
-| MAE (m) | 0.248 | 0.195 |
-| Bias sim − obs (m) | −0.120 | −0.055 |
-| Pearson R (daily max) | 0.535 | **0.818** |
-| R² (daily max) | 0.286 | 0.670 |
-| Spearman rank R (daily max) | 0.252 | 0.830 |
-| Hourly stage Pearson R | 0.229 (823 h) | 0.671 (1,051 h) |
-| Hourly stage Spearman R | −0.053 | 0.599 |
-| Nash–Sutcliffe NSE (daily max) | −0.162 | **0.653** |
-| Early period 23 Aug–15 Sep: NSE / R / RMSE | 0.31 / 0.62 / 0.27 | **0.76 / 0.87 / 0.29** |
+| RMSE (m) | 0.288 | 0.309 |
+| MAE (m) | 0.249 | 0.197 |
+| Bias sim − obs (m) | −0.128 | −0.045 |
+| Pearson R (daily max) | 0.526 | **0.817** |
+| R² (daily max) | 0.276 | 0.668 |
+| Spearman rank R (daily max) | 0.232 | 0.827 |
+| Hourly stage Pearson R | 0.211 (823 h) | 0.671 (1,051 h) |
+| Hourly stage Spearman R | −0.073 | 0.589 |
+| Nash–Sutcliffe NSE (daily max) | −0.174 | **0.651** |
+| Early period 23 Aug–15 Sep: NSE / R / RMSE | 0.30 / 0.61 / 0.27 | **0.75 / 0.87 / 0.29** |
 | Observed peak daily max | 1.456 m (30 Aug) | 1.762 m (1 Sep) |
-| Simulated peak on overlap | 0.905 m (29 Aug) | 1.515 m (29 Aug) |
+| Simulated peak on overlap | 0.883 m (29 Aug) | 1.540 m (29 Aug) |
 
 **Combined correlation (both weirs, 81 pooled station-days):** daily-max Pearson
-R = 0.760, R² = 0.578, Spearman = 0.688. Machine-readable default-run statistics are
+R = 0.759, R² = 0.577, Spearman = 0.681. Machine-readable default-run statistics are
 stored in `validation_stats.json`; the app recomputes them live for any parameter set.
 
 **Weir 1 baseline drift:** the observed dry-stage floor rises from ~0.02 m
 (23–26 Aug) to ~0.30 m (early Sep) and ~0.41 m from 14 Sep onwards — a drifting
 logger datum/sediment-floor change. A single lumped model cannot follow that drift,
-so Weir 1's full-period NSE is negative; its event peaks still correlate (R ≈ 0.54)
-and the early period (before the drift) fits with NSE ≈ 0.31, R ≈ 0.62. Weir 2 is
-clean and calibrates well (R ≈ 0.82, NSE ≈ 0.65; early period NSE ≈ 0.76, R ≈ 0.87).
+so Weir 1's full-period NSE is negative; its event peaks still correlate (R ≈ 0.53)
+and the early period (before the drift) fits with NSE ≈ 0.30, R ≈ 0.61. Weir 2 is
+clean and calibrates well (R ≈ 0.82, NSE ≈ 0.65; early period NSE ≈ 0.75, R ≈ 0.87).
 
 ### 7.4 Rainfall-product sensitivity
 
 Same calibrated parameters, alternate daily rainfall outside the gauge window
-(bias-corrected to the gauge window; diagnostics in the app):
+(bias-corrected to the full 20-day gauge window; diagnostics in the app):
 
 | Forcing | W1 RMSE (m) | W1 R | W1 NSE | W2 RMSE (m) | W2 R | W2 NSE |
 |---|---:|---:|---:|---:|---:|---:|
-| Primary: IMERG-Early (bias-corrected) + gauge | 0.286 | 0.53 | −0.16 | 0.308 | 0.82 | 0.65 |
-| IMD district + gauge | 0.409 | 0.07 | −1.37 | 0.600 | 0.25 | −0.32 |
-| IMERG-Late (bias-corrected) + gauge | 0.294 | 0.48 | −0.22 | 0.342 | 0.78 | 0.57 |
-| CHIRPS (bias-corrected) + gauge | 0.407 | 0.09 | −1.34 | 0.516 | 0.45 | 0.03 |
-| IMERG/CHIRPS blend + gauge | 0.326 | 0.38 | −0.51 | 0.429 | 0.70 | 0.33 |
+| Primary: IMERG-Early (bias-corrected) + gauge | 0.29 | 0.53 | −0.17 | 0.31 | 0.82 | 0.65 |
+| IMD district + gauge | 0.40 | 0.05 | −1.32 | 0.59 | 0.25 | −0.29 |
+| IMERG-Late (bias-corrected) + gauge | 0.29 | 0.48 | −0.21 | 0.35 | 0.78 | 0.56 |
+| CHIRPS (bias-corrected) + gauge | 0.41 | 0.11 | −1.34 | 0.52 | 0.45 | 0.02 |
+| IMERG/CHIRPS blend + gauge | 0.33 | 0.38 | −0.55 | 0.44 | 0.69 | 0.31 |
 
 IMERG Early gives the best fit to the local weir response because its daily events
 line up with the observed stage peaks (e.g. 27–30 Aug, 14 Sep, 27 Sep). IMD district
@@ -280,17 +287,17 @@ totals. Storage is a state and recharge is a flux — do not add them.
 
 | Item | Weir 1 (CWD013) | Weir 2 (CWD012) | Both |
 |---|---:|---:|---:|
-| Max stage (m) | 1.41 | 1.80 | — |
-| Max stored volume (ML) | 146.5 | 104.0 | — |
-| Max Dupuit Q (ML/day) | 18.95 | 7.88 | — |
-| Dupuit total (ML) | 542.0 | 227.5 | **769.5** |
-| Thiem total (ML) | 354.9 | 148.4 | 503.3 |
-| Infiltration supply, f=0.021 (ML) | 114.9 | 51.5 | 166.4 |
-| Recharge = min(supply, Dupuit) (ML) | 114.9 | 51.5 | **166.4** |
+| Max stage (m) | 1.47 | 1.80 | — |
+| Max stored volume (ML) | 156.0 | 104.0 | — |
+| Max Dupuit Q (ML/day) | 19.86 | 7.88 | — |
+| Dupuit total (ML) | 547.5 | 235.9 | **783.4** |
+| Thiem total (ML) | 358.3 | 153.7 | 512.0 |
+| Infiltration supply, f=0.021 (ML) | 115.5 | 53.5 | 169.0 |
+| Recharge = min(supply, Dupuit) (ML) | 115.5 | 53.5 | **169.0** |
 | Invalid hours (r ≥ R) | 0 | 0 | 0 |
 
 **Observed logger stage (23 Aug – 6 Oct 2026) with default curves/parameters:**
-Dupuit 277.1 ML (W1) + 111.0 ML (W2) = **388.1 ML**; Thiem 255.4 ML; infiltration
+Dupuit 277.1 ML (W1) + 111.0 ML (W2) = **388.1 ML**; Thiem 255.5 ML; infiltration
 83.4 ML; recharge = min = **83.4 ML**. (With the previous flat 7.95 ha W2 curve the
 totals were 435.7 / 286.9 / 98.7 ML.)
 
@@ -302,7 +309,7 @@ totals were 435.7 / 286.9 / 98.7 ML.)
    timing is reconstructed from daily data. Daily maximum stage is more robust than
    sub-daily peak timing.
 2. **`A_eff` is a lumped calibrated parameter** (catchment area × runoff coefficient),
-   not a surveyed catchment. Default values: 145 ha (W1), 220 ha (W2).
+   not a surveyed catchment. Default values: 160 ha (W1), 250 ha (W2).
 3. **Design curves vs DEM**: the design stage–area curves are used (as in the final
    recharge report). The DEM-based pond curves in `recharge_trial` give much smaller
    areas/volumes; results depend on which geometry is adopted.
@@ -311,7 +318,7 @@ totals were 435.7 / 286.9 / 98.7 ML.)
 5. **Weir 2 overflow**: the design crest is 1.80 m; observed stages above 1.5 m and
    simulated stages up to 1.80 m are treated as storage in the design curve (capacity
    139.1 ML); spill only occurs above 1.80 m. Observed peak 1.762 m (1 Sep) is below
-   the design crest, so the simulated crest spill (92.2 ML over 2 events: 11 Aug and
+   the design crest, so the simulated crest spill (122.0 ML over 2 events: 11 Aug and
    11 Oct) occurs on days outside the logger overlap.
 6. **11 Oct 2026** simulated peak is driven by a bias-corrected IMERG spike
    (IMD reported 0 mm that day) — treat with caution.
