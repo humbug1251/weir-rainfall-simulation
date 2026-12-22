@@ -109,11 +109,19 @@ Thiem 286.9 ML, infiltration 98.7 ML, recharge = min **98.7 ML**.
 | RMSE | 0.286 m | 0.308 m |
 | MAE | 0.248 m | 0.195 m |
 | Bias (sim − obs) | −0.120 m | −0.055 m |
-| Pearson R | 0.535 | **0.818** |
-| Nash–Sutcliffe NSE | −0.162 | **0.653** |
+| Pearson R (daily max) | 0.535 | **0.818** |
+| R² (daily max) | 0.286 | 0.670 |
+| Spearman rank R (daily max) | 0.252 | 0.830 |
+| Hourly stage Pearson R | 0.229 (823 h) | 0.671 (1,051 h) |
+| Hourly stage Spearman R | −0.053 | 0.599 |
+| Nash–Sutcliffe NSE (daily max) | −0.162 | **0.653** |
 | Early period (23 Aug–15 Sep) NSE / R | 0.31 / 0.62 | **0.76 / 0.87** |
 | Observed peak daily max | 1.456 m (30 Aug) | 1.762 m (1 Sep) |
 | Simulated peak on overlap | 0.905 m (29 Aug) | 1.515 m (29 Aug) |
+
+**Combined correlation (both weirs, 81 pooled station-days):** daily-max Pearson
+**R = 0.760**, R² = 0.578, Spearman = 0.688. The full machine-readable statistics are
+in `validation_stats.json`.
 
 Weir 1's observed dry-stage baseline drifts upward over the record
 (~0.02 m on 23–26 Aug → ~0.30 m in early Sep → ~0.41 m from 14 Sep onwards), likely
@@ -146,6 +154,7 @@ METHOD.md               Methods, formulas, validation, sensitivity and caveats
 requirements.txt        Python dependencies (streamlit, numpy, pandas, plotly)
 weir_data/              Bundled weir logger time series (CWD012, CWD013)
 rain_data/              Bundled rainfall data (gauge pulses, satellite daily, IMD daily)
+validation_stats.json   Default-run validation statistics incl. daily/hourly correlations
 .github/workflows/      Keep-alive workflow for Streamlit Community Cloud
 ```
 

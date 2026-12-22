@@ -304,7 +304,8 @@ with tab_overview:
     c4.caption(f"R {stats2.get('corr', np.nan):.2f} · RMSE {stats2.get('rmse', np.nan):.2f} m · n={stats2.get('n_days', 0)}")
     c5.metric("Weir 1 fit (logger)", f"R {stats1.get('corr', np.nan):.2f}",
               help="Full-period NSE is negative due to the drifting Weir 1 logger baseline; early-period NSE is shown on the stats tab.")
-    c5.caption(f"early period NSE {stats1.get('early_period', {}).get('nse', float('nan')):.2f}")
+    c5.caption(f"early period NSE {stats1.get('early_period', {}).get('nse', float('nan')):.2f} · "
+               f"hourly R {stats1.get('hourly_corr', float('nan')):.2f}")
 
     st.plotly_chart(daily_figure(daily), width="stretch")
     st.info("Simulated lines show the daily maximum pond stage; circles show the daily maximum of the observed "
@@ -341,8 +342,14 @@ with tab_cal:
         ["RMSE (m)", fmt(stats1.get("rmse"), 3), fmt(stats2.get("rmse"), 3)],
         ["MAE (m)", fmt(stats1.get("mae"), 3), fmt(stats2.get("mae"), 3)],
         ["Bias sim − obs (m)", fmt(stats1.get("bias"), 3), fmt(stats2.get("bias"), 3)],
-        ["Pearson R", fmt(stats1.get("corr"), 3), fmt(stats2.get("corr"), 3)],
-        ["Nash–Sutcliffe NSE", fmt(stats1.get("nse"), 3), fmt(stats2.get("nse"), 3)],
+        ["Pearson R (daily max)", fmt(stats1.get("corr"), 3), fmt(stats2.get("corr"), 3)],
+        ["R² (daily max)", fmt(stats1.get("r2"), 3), fmt(stats2.get("r2"), 3)],
+        ["Spearman rank R (daily max)", fmt(stats1.get("spearman"), 3), fmt(stats2.get("spearman"), 3)],
+        ["Hourly stage Pearson R", f"{fmt(stats1.get('hourly_corr'), 3)} ({stats1.get('hourly_n', 0)} h)",
+         f"{fmt(stats2.get('hourly_corr'), 3)} ({stats2.get('hourly_n', 0)} h)"],
+        ["Hourly stage Spearman R", fmt(stats1.get("hourly_spearman"), 3), fmt(stats2.get("hourly_spearman"), 3)],
+        ["Hourly stage RMSE (m)", fmt(stats1.get("hourly_rmse"), 3), fmt(stats2.get("hourly_rmse"), 3)],
+        ["Nash–Sutcliffe NSE (daily max)", fmt(stats1.get("nse"), 3), fmt(stats2.get("nse"), 3)],
     ]
     e1, e2 = stats1.get("early_period") or {}, stats2.get("early_period") or {}
     rows.append(["Early period 23 Aug–15 Sep — NSE / R / RMSE",
@@ -356,6 +363,21 @@ with tab_cal:
                  f"{fmt(stats2.get('sim_peak_overlap_m'))} on {stats2.get('sim_peak_overlap_date')}"])
     st.dataframe(pd.DataFrame(rows, columns=["Metric", "Weir 1 (CWD013)", "Weir 2 (CWD012)"]),
                  hide_index=True, width="stretch")
+
+    # combined correlation over both weirs' daily-max calibration records
+    c_obs, c_sim = [], []
+    for w, col in (("W1", "w1"), ("W2", "w2")):
+        sub = daily.dropna(subset=[f"obs_{col}_max_m", f"sim_{col}_max_m"]).copy()
+        sub["_d"] = pd.to_datetime(sub["date"]).dt.date
+        sub = sub[(sub["_d"] >= core.GEOM[w]["cal_start"]) & (sub["_d"] <= core.GEOM[w]["cal_end"])]
+        c_obs.extend(sub[f"obs_{col}_max_m"].tolist())
+        c_sim.extend(sub[f"sim_{col}_max_m"].tolist())
+    if len(c_obs) >= 2 and np.std(c_obs) > 0 and np.std(c_sim) > 0:
+        comb_r = float(np.corrcoef(c_sim, c_obs)[0, 1])
+        comb_sp = core.spearman_corr(c_sim, c_obs)
+        st.info(f"**Combined correlation (both weirs, daily-max records pooled):** "
+                f"Pearson R = **{comb_r:.3f}**, R² = {comb_r ** 2:.3f}, Spearman = {comb_sp:.3f} "
+                f"(n = {len(c_obs)} station-days).")
     st.warning(
         "**Weir 1 logger baseline drift:** the observed dry-stage floor rises over the record "
         "(~0.02 m on 23–26 Aug → ~0.30 m in early Sep → ~0.41 m from 14 Sep onwards). A single lumped "

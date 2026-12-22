@@ -199,11 +199,19 @@ Max daily 94.5 mm (11 Aug, gauge); max hourly 32.25 mm/h (11 Aug 10:00 IST).
 | RMSE (m) | 0.286 | 0.308 |
 | MAE (m) | 0.248 | 0.195 |
 | Bias sim − obs (m) | −0.120 | −0.055 |
-| Pearson R | 0.535 | **0.818** |
-| Nash–Sutcliffe NSE | −0.162 | **0.653** |
+| Pearson R (daily max) | 0.535 | **0.818** |
+| R² (daily max) | 0.286 | 0.670 |
+| Spearman rank R (daily max) | 0.252 | 0.830 |
+| Hourly stage Pearson R | 0.229 (823 h) | 0.671 (1,051 h) |
+| Hourly stage Spearman R | −0.053 | 0.599 |
+| Nash–Sutcliffe NSE (daily max) | −0.162 | **0.653** |
 | Early period 23 Aug–15 Sep: NSE / R / RMSE | 0.31 / 0.62 / 0.27 | **0.76 / 0.87 / 0.29** |
 | Observed peak daily max | 1.456 m (30 Aug) | 1.762 m (1 Sep) |
 | Simulated peak on overlap | 0.905 m (29 Aug) | 1.515 m (29 Aug) |
+
+**Combined correlation (both weirs, 81 pooled station-days):** daily-max Pearson
+R = 0.760, R² = 0.578, Spearman = 0.688. Machine-readable default-run statistics are
+stored in `validation_stats.json`; the app recomputes them live for any parameter set.
 
 **Weir 1 baseline drift:** the observed dry-stage floor rises from ~0.02 m
 (23–26 Aug) to ~0.30 m (early Sep) and ~0.41 m from 14 Sep onwards — a drifting

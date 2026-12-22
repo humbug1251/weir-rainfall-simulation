@@ -312,8 +312,17 @@ def simulate(w: str, rain_series: pd.Series, a_eff_ha: float, f_loss: float,
     }, index=rain_series.index)
 
 
+def spearman_corr(a, b) -> float:
+    """Spearman rank correlation without requiring scipy."""
+    sa = pd.Series(np.asarray(a, float))
+    sb = pd.Series(np.asarray(b, float))
+    if len(sa) < 2 or sa.nunique() < 2 or sb.nunique() < 2:
+        return float("nan")
+    return float(sa.rank().corr(sb.rank()))
+
+
 def comparison_stats(w: str, sim_df: pd.DataFrame, obs_hourly: pd.Series | None = None) -> dict:
-    """Daily-maximum stage comparison over the calibration window of the logger."""
+    """Daily-maximum + hourly stage comparison over the calibration window of the logger."""
     if obs_hourly is None:
         obs_hourly = load_observed_hourly(w)
     obs_daily = observed_daily_max(w, obs_hourly)
@@ -328,7 +337,23 @@ def comparison_stats(w: str, sim_df: pd.DataFrame, obs_hourly: pd.Series | None 
     mae = float(np.mean(np.abs(s - o)))
     bias = float(np.mean(s - o))
     corr = float(np.corrcoef(s, o)[0, 1]) if s.std() > 0 and o.std() > 0 else float("nan")
+    r2 = float(corr ** 2) if not math.isnan(corr) else float("nan")
+    spearman = spearman_corr(s, o)
     nse = float(1 - np.sum((s - o) ** 2) / np.sum((o - o.mean()) ** 2))
+
+    # hourly stage comparison within the calibration window
+    lo = pd.Timestamp(cal0).tz_localize(TZ)
+    hi = pd.Timestamp(cal1).tz_localize(TZ) + pd.Timedelta(days=1)
+    oh = obs_hourly[(obs_hourly.index >= lo) & (obs_hourly.index < hi)]
+    sh = sim_df["h"].reindex(oh.index).dropna()
+    oh2 = oh.reindex(sh.index)
+    if len(sh) >= 2 and sh.std() > 0 and oh2.std() > 0:
+        hourly_corr = float(np.corrcoef(sh.to_numpy(float), oh2.to_numpy(float))[0, 1])
+        hourly_spearman = spearman_corr(sh.to_numpy(float), oh2.to_numpy(float))
+        hourly_rmse = float(np.sqrt(np.mean((sh.to_numpy(float) - oh2.to_numpy(float)) ** 2)))
+    else:
+        hourly_corr = hourly_spearman = hourly_rmse = float("nan")
+    hourly_n = int(len(sh))
 
     def sub(a: date, b: date):
         ds = [d for d in common if a <= d <= b]
@@ -344,7 +369,9 @@ def comparison_stats(w: str, sim_df: pd.DataFrame, obs_hourly: pd.Series | None 
     sim_peak_day = max(common, key=lambda d: sim_daily[d])
     return dict(
         n_days=len(common), period_start=str(common[0]), period_end=str(common[-1]),
-        rmse=rmse, mae=mae, bias=bias, corr=corr, nse=nse,
+        rmse=rmse, mae=mae, bias=bias, corr=corr, r2=r2, spearman=spearman, nse=nse,
+        hourly_corr=hourly_corr, hourly_spearman=hourly_spearman, hourly_rmse=hourly_rmse,
+        hourly_n=hourly_n,
         obs_peak_m=float(obs_daily[peak_day]), obs_peak_date=str(peak_day),
         sim_peak_overlap_m=float(sim_daily[sim_peak_day]), sim_peak_overlap_date=str(sim_peak_day),
         early_period=sub(date(2026, 8, 23), date(2026, 9, 15)),
