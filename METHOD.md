@@ -247,10 +247,16 @@ rainfall model, default) or the **observed logger stage** (23 Aug–1 Oct Weir 1
 23 Aug–6 Oct Weir 2 within the selected period).
 
 Editable in the app: stage–area control points `A(h)` for each weir (piecewise
-linear; shown open by default with the design curves in §4 pre-filled —
-W1 `(0,0) → (0.40,11.0) → (2.23,16.0)`, W2 `(0,0) → (0.10,7.95) → (1.80,7.95)` —
-and a **Reset curves to design defaults** button), `K`, `R`, `f` (infiltration
-supply) and the annualisation period. A stage-relationship chart (area, volume,
+linear; shown open by default with **detailed design-curve points** pre-filled:
+W1 10 points `(0,0) → (0.10,2.75) → ... → (0.40,11.0) → ... → (2.23,16.0)`,
+W2 7 points `(0,0) → (0.05,3.975) → (0.10,7.95) → ... → (1.80,7.95)` — same design
+curves as §4; 16 ha and 7.95 ha are the design-curve areas at the crest, and the
+flat W2 segment is a design assumption, not a physical limit). A **curve preset**
+selector offers the project **siltation curve** (`recharge_trial/cumulative_weirs.py`):
+W1 knee at 0.45 m / 11 ha → 16 ha at 2.23 m; W2 exponential growth to **10 ha** at
+crest 1.80 m. Rows can be edited/added freely and a **Reset table to preset
+defaults** button restores them. `K`, `R`, `f` (infiltration supply) and the
+annualisation period are editable; a stage-relationship chart (area, volume,
 Dupuit/Thiem Q and infiltration supply vs stage) is displayed by default for the
 active curves. Parameters fixed: `h0 = b = 10 m`, `h_w = 20 + h`.
 

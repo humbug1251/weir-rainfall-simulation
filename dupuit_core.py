@@ -25,15 +25,43 @@ H0 = 10.0     # saturated thickness h0 = b (m)
 B = 10.0      # aquifer thickness in Thiem (m)
 HW0 = 20.0    # pond-side head at stage 0 (m above aquifer base)
 
+# Detailed design-curve points (same piecewise-linear design curve as the report:
+# W1 11 ha at 0.40 m -> 16 ha at 2.23 m; W2 7.95 ha at 0.10 m, held flat to 1.80 m).
+# More rows are included for visibility/interpolation; the mid-segment W1 points are
+# placed every 0.366 m so area increases exactly 1 ha per row.
 DEFAULT_CURVES = {
     "W1": dict(
         name="Weir 1", code="CWD013", crest=2.23, color="#2563eb",
-        points=[(0.0, 0.0), (0.40, 11.0), (2.23, 16.0)],
+        points=[(0.0, 0.0), (0.10, 2.75), (0.20, 5.50), (0.30, 8.25), (0.40, 11.00),
+                (0.766, 12.00), (1.132, 13.00), (1.498, 14.00), (1.864, 15.00), (2.23, 16.00)],
     ),
     "W2": dict(
         name="Weir 2", code="CWD012", crest=1.80, color="#dc2626",
-        points=[(0.0, 0.0), (0.10, 7.95), (1.80, 7.95)],
+        points=[(0.0, 0.0), (0.05, 3.975), (0.10, 7.95), (0.50, 7.95),
+                (1.00, 7.95), (1.50, 7.95), (1.80, 7.95)],
     ),
+}
+
+# Alternative preset from the project's siltation stage-area function
+# (recharge_trial/cumulative_weirs.py): W1 knee at 0.45 m / 11 ha -> 16 ha at 2.23 m;
+# W2 exponential growth to 10 ha at crest 1.80 m (not flat).
+_W2_SILT_H = [round(0.1 * i, 2) for i in range(0, 19)]
+_W2_SILT_A = [round(10.0 * (math.exp(2.0 * h / 1.80) - 1.0) / (math.exp(2.0) - 1.0), 3) for h in _W2_SILT_H]
+SILTATION_CURVES = {
+    "W1": dict(
+        name="Weir 1", code="CWD013", crest=2.23, color="#2563eb",
+        points=[(0.0, 0.0), (0.225, 5.50), (0.45, 11.00), (0.806, 12.00), (1.162, 13.00),
+                (1.518, 14.00), (1.874, 15.00), (2.23, 16.00)],
+    ),
+    "W2": dict(
+        name="Weir 2", code="CWD012", crest=1.80, color="#dc2626",
+        points=list(zip(_W2_SILT_H, _W2_SILT_A)),
+    ),
+}
+
+CURVE_PRESETS = {
+    "Detailed design curve (report default)": DEFAULT_CURVES,
+    "Siltation curve (W2 rises to 10 ha at crest)": SILTATION_CURVES,
 }
 
 COL_H = "Stage h (m)"
@@ -42,6 +70,11 @@ COL_A = "Area (ha)"
 
 def default_curve_df(w: str) -> pd.DataFrame:
     return pd.DataFrame(DEFAULT_CURVES[w]["points"], columns=[COL_H, COL_A])
+
+
+def preset_curve_df(preset: str, w: str) -> pd.DataFrame:
+    curves = CURVE_PRESETS.get(preset, DEFAULT_CURVES)
+    return pd.DataFrame(curves[w]["points"], columns=[COL_H, COL_A])
 
 
 def normalize_curve(points):

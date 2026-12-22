@@ -28,6 +28,11 @@ st.set_page_config(
 )
 
 
+def _reset_curve_editors():
+    for key in ("dup_curve_W1", "dup_curve_W2"):
+        st.session_state.pop(key, None)
+
+
 def fmt(v, n=2, dash="—"):
     if v is None:
         return dash
@@ -454,23 +459,25 @@ with tab_dupuit:
     )
 
     with st.expander("Editable stage–area curves A(h) — control points (stage m, area ha)", expanded=True):
-        st.caption("Piecewise linear between rows. Defaults = design curves used in the rainfall simulation. "
-                   "Editing these control points changes the Dupuit–Thiem calculation below (the rainfall "
-                   "simulation above keeps the fixed design curves).")
+        st.caption("Piecewise linear between rows. Detailed default = the report design curves: "
+                   "Weir 1 11 ha at 0.40 m ramping linearly to 16 ha at crest 2.23 m; "
+                   "Weir 2 7.95 ha at 0.10 m and held flat to 1.80 m (the design assumes the shallow pond "
+                   "is fully spread by 10 cm). The flat W2 segment is a design assumption, not a physical "
+                   "limit. Choose the siltation preset to let W2 grow to 10 ha at crest, or add/edit rows freely.")
+        preset = st.radio("Curve preset", list(dc.CURVE_PRESETS.keys()), horizontal=True,
+                          key="dup_curve_preset", on_change=_reset_curve_editors)
         rc1, rc2 = st.columns([4, 1])
         with rc2:
-            if st.button("Reset curves to design defaults", key="reset_dup_curves"):
-                for k in ("dup_curve_W1", "dup_curve_W2"):
-                    st.session_state.pop(k, None)
+            if st.button("Reset table to preset defaults", key="reset_dup_curves"):
+                _reset_curve_editors()
                 st.rerun()
         curve_editor = {}
         ce1, ce2 = st.columns(2)
         for col, w in ((ce1, "W1"), (ce2, "W2")):
             with col:
-                st.markdown(f"**{core.GEOM[w]['label']}** — crest {core.GEOM[w]['crest']:g} m — "
-                            f"default points {dc.DEFAULT_CURVES[w]['points']}")
+                st.markdown(f"**{core.GEOM[w]['label']}** — crest {core.GEOM[w]['crest']:g} m")
                 curve_editor[w] = st.data_editor(
-                    dc.default_curve_df(w), num_rows="dynamic", key=f"dup_curve_{w}",
+                    dc.preset_curve_df(preset, w), num_rows="dynamic", key=f"dup_curve_{w}",
                     column_config={
                         dc.COL_H: st.column_config.NumberColumn("Stage h (m)", min_value=0.0,
                                                                max_value=core.GEOM[w]["crest"], step=0.01, format="%.2f"),
